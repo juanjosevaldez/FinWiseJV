@@ -1,5 +1,7 @@
 # 01 — Business Concept
 
+> **Zero-cost policy (2026-12-11):** FinWise's first version is built and operated at **US$0** under [zero-cost-policy.md](zero-cost-policy.md). Where this document mentions paid tiers or costs, the policy takes precedence.
+
 ## 1. Problem statement
 
 Many people manage money without a clear picture of where it goes, how resilient they are to a shock, or what the trade-offs of a decision are. Existing tools tend to fall into three groups:
@@ -88,7 +90,7 @@ Optional cloud sync (Supabase), market data and the AI assistant come in later p
 | Quality | Calculator test coverage | 100% of formula functions, ≥ 95% branches | CI |
 | Accessibility | Automated axe violations (serious/critical) | 0 | CI |
 | Performance | Lighthouse performance (mobile) | ≥ 90 | CI |
-| Cost | Monthly operating cost at ≤ 1,000 MAU (excluding optional Agent Console) | ≤ US$15 | Billing dashboards |
+| Cost | Monthly operating cost of the MVP (zero-cost policy) | **US$0**; free-tier usage ≤ 80% | Vendor dashboards, usage log |
 | Trust | Security incidents involving user data | 0 | Incident log |
 
 Analytics must be privacy-preserving: no financial amounts, no third-party ad trackers, and opt-in for anything beyond aggregate counts (🧭 Proposed).

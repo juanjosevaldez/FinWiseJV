@@ -16,7 +16,7 @@
 | 4 | P4, P3, P8 (`.gitignore`, `SECURITY.md`, `CODEOWNERS`, `.claude/settings.json`) | 20 min | These files must exist on `main` before the ruleset forces every change through PRs |
 | 5 | P2 (approval model) | decision + 10 min test | Decides how P1 is configured |
 | 6 | P1 (ruleset on `main`) | 10 min | Locks `main`; from now on **every** change, including yours, goes through a PR |
-| 7 | P9 (Anthropic workspaces and spend limits), P10 (environment hygiene) | 20 min | Needed before agents run |
+| 7 | P9 (Claude account 2FA; no API keys under the zero-cost policy), P10 (environment hygiene) | 10 min | Needed before agents run |
 | 8 | P5 (baseline CI) | with the project scaffold | CI needs `package.json`; then add the checks to the ruleset |
 
 ---
@@ -244,10 +244,11 @@ Verify: run `git push origin main` with a trivial change from your machine. It s
 
 ## Step 7 — AI accounts and environment hygiene (P9 part 2, P10)
 
-**Anthropic Console (P9)**
-- [ ] Create **three workspaces**: `finwise-dev-agents`, `finwise-assistant` (in-app assistant, Phase 3) and `finwise-agent-console` (Phase 4). Separate keys mean a leaked key affects only one surface ([08 §9](08-ai-financial-assistant.md)).
-- [ ] Set a **monthly spend limit on each workspace** (suggested starting points: dev agents = your phase budget, assistant $25, console $50; see [13 §7](13-cost-analysis.md)). ❓ Confirm where limits are set in the current Console UI.
-- [ ] Create keys only when a phase needs them; store them only in Netlify environment variables marked **secret**, never in the repository, chat or issues.
+**Claude account (P9) — zero-cost update (2026-12-11)**
+- [ ] Turn on 2FA for the Claude account used with Claude Code.
+- [ ] **Do not create Anthropic API workspaces or keys.** Under the [zero-cost policy](zero-cost-policy.md), development agents use your existing Claude Code plan, and the in-app assistant and Agent Console that would need the API are disabled by default.
+- [ ] Don't put an API key into Claude Code (it would switch to per-token billing), and keep any paid "extra usage" option on your plan **off** (🧭 check your plan settings).
+- [ ] *Only if you later amend the policy:* create separate workspaces per surface with monthly spend limits, and store keys only in Netlify environment variables marked **secret**.
 
 **Environment hygiene (P10)**
 - [ ] **No production secrets in development environments.** Don't add the Supabase service-role key, production Anthropic keys, a Netlify token or a GitHub admin token to Claude Code cloud environment variables or local `.env` files used by agents.
@@ -281,7 +282,7 @@ Then:
 | P6 | Dependabot alerts + security updates; private vulnerability reporting | ☐ |
 | P7 | Actions: read-only token, no PR approvals by Actions, fork approval | ☐ |
 | P8 | `.claude/settings.json` deny rules on `main` | ☐ |
-| P9 | 2FA everywhere; Anthropic workspaces with spend limits | ☐ |
+| P9 | 2FA everywhere; no Anthropic API keys or extra usage (zero-cost policy) | ☐ |
 | P10 | No production secrets or data in dev environments | ☐ |
 | P11 | License/visibility decision recorded | ☐ |
 | P12 | Auto-delete head branches | ☐ |
