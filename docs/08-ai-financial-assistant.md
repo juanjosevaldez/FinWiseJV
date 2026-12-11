@@ -1,5 +1,7 @@
 # 08 — AI Financial Assistant
 
+> **Zero-cost policy (2026-12-11):** the **rule-based assistant (§2) is the default and only active assistant** in the MVP. The Claude-based design below is kept as an optional, **disabled** track (`AI_PROVIDER=none`): it may be built only as an interface with mocked tests, and no API key is created unless the PO amends [zero-cost-policy.md](zero-cost-policy.md).
+
 ## 1. Purpose and boundaries
 
 The assistant is an **optional educational companion**. It:

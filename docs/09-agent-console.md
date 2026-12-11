@@ -1,5 +1,7 @@
 # 09 — Agent Console and Multi-Agent Development System
 
+> **Zero-cost policy (2026-12-11):** the live Agent Console requires the paid Claude API, so it is **disabled by default** (`AGENT_CONSOLE_MODE=off`, roadmap track 4B). At $0, development agents work through Claude Code (the PO's existing plan) and GitHub pull requests, with the same approval rules. This document is kept as the design for a possible future activation ([zero-cost-policy.md](zero-cost-policy.md)). Netlify Agent Runners are **not allowed** (they consume the shared credit pool).
+
 > Phase 4. An **administrator-only** area inside the deployed app (`/admin`) for working with the development agents that are defined in `.claude/agents/`. It is completely separate from the public financial assistant and **has no access to user financial records**.
 
 ## 1. Goals

@@ -1,5 +1,7 @@
 # 15 — Business Model Canvas
 
+> **Zero-cost policy (2026-12-11):** the cost structure is **US$0** for development and operations ([zero-cost-policy.md](zero-cost-policy.md)).
+
 🧭 Proposed canvas for FinWise's free launch phase. Revisit after 6 months of usage data.
 
 ```
@@ -33,11 +35,11 @@
 │                    │                    │                    │ • Word of mouth    │                    │
 ├────────────────────┴────────────────────┴──────────┬─────────┴────────────────────┴────────────────────┤
 │ COST STRUCTURE                                      │ REVENUE STREAMS                                    │
-│ • Hosting (Netlify: $0 → $9 → $20/mo)               │ • Phase 1–3: none required (free core)             │
-│ • Database (Supabase: $0 → $25/mo)                  │ • Voluntary donations / supporter badge            │
-│ • AI tokens (Claude; capped, ≈$0.0005/msg on Haiku) │ • Optional "Plus" for cost-incurring extras (higher │
-│ • Agent Console tokens (capped, ~$36–50/mo)         │   AI quota, extended sync history) — core stays    │
-│ • Domain, legal review, design assets               │   free                                             │
+│ • Hosting: Netlify Free ($0, 300 credits/month)     │ • Phase 1–3: none required (free core)             │
+│ • Database: Supabase Free ($0)                      │ • Voluntary donations / supporter badge            │
+│ • AI: rule-based assistant ($0); Claude off         │ • Optional "Plus" for cost-incurring extras (higher │
+│ • Agent Console: off; dev via Claude Code plan      │   AI quota, extended sync history) — core stays    │
+│ • No domain (*.netlify.app); no paid legal/assets   │   free                                             │
 │ • Owner time                                        │ • Institutional licensing / white-label for        │
 │ (see 13-cost-analysis.md)                           │   financial-literacy programs                      │
 │                                                     │ • Grants                                           │
@@ -55,10 +57,10 @@
 6. **Key resources:** the tested finance engine and methodology, the education content, the brand's trust, the codebase and agent definitions, the owner's time.
 7. **Key activities:** product development, content creation and review, security and compliance, AI evaluation, cost monitoring.
 8. **Key partners:** Netlify, Supabase, Anthropic, GitHub, public data providers (ECB/central banks via Frankfurter, St. Louis Fed, BLS, Treasury), future NGO/education partners.
-9. **Cost structure:** mostly variable and capped (see [13](13-cost-analysis.md)); near-zero fixed costs at launch.
+9. **Cost structure:** **$0** under the zero-cost policy: free tiers and open-source tools only; capacity, not money, is the constraint (see [13](13-cost-analysis.md)).
 
 ## Success indicators linked to the canvas
-See [01](01-business-concept.md) §8: activation ≥ 35%, week-4 retention ≥ 25%, install rate ≥ 20%, ≥ 1 lesson per active user per month, operating cost ≤ $15/month at ≤ 1,000 MAU (excluding the optional Agent Console), zero data incidents.
+See [01](01-business-concept.md) §8: activation ≥ 35%, week-4 retention ≥ 25%, install rate ≥ 20%, ≥ 1 lesson per active user per month, operating cost **$0/month** (zero-cost policy), zero data incidents.
 
 ## Unresolved decisions
 - ❓ Whether and when to introduce a Plus tier; price to be set at or above the per-user cost of AI and sync.
