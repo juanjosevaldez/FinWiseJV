@@ -35,6 +35,9 @@ Nothing in these documents is legal, tax or investment advice. Regulatory sectio
 | 13 | [Cost analysis](13-cost-analysis.md) | Free-tier limits, cost at 100 / 1,000 / 10,000 MAU, spending caps |
 | 14 | [Development roadmap](14-development-roadmap.md) | Phases 1–4 with exit criteria |
 | 15 | [Business Model Canvas](15-business-model-canvas.md) | The nine building blocks |
+| — | [Expert roster](expert-roster.md) | The 15-agent team (Atlas … Launch): profiles, skills matrix, file ownership, collaboration, escalation, phase activation, governance, repository security prerequisites, inconsistencies with doc 09 |
+
+> **Team definition (2026-12-11):** [expert-roster.md](expert-roster.md) expands the eight agents proposed in [09 §3](09-agent-console.md) into a 15-agent team. It does **not** overwrite doc 09. Its §10 lists the inconsistencies (I1–I13) that need product-owner decisions before doc 09, doc 11 and the Phase 0 roadmap are updated. Its §2 lists security prerequisites (P1–P12) that must be completed before agents write code.
 
 ## Top findings (executive summary)
 
@@ -56,6 +59,7 @@ See each document's "Unresolved decisions" section. The most important ones:
 - Which stock-quote source, if any, to use in Phase 2 ([04](04-api-research.md)).
 - Whether the Agent Console runs on Netlify background functions (self-hosted loop) or on Anthropic Managed Agents ([09](09-agent-console.md)).
 - When to upgrade from Netlify Free and Supabase Free ([13](13-cost-analysis.md)).
+- Agent-team decisions I1–I13 and repository prerequisites P1–P12 ([expert-roster.md](expert-roster.md) §10 and §2).
 
 ## Primary sources consulted
 
