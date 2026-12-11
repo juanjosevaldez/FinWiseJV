@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/.env)",
+      "Read(./**/.env.*)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/.github/CODEOWNERS)",
+      "Edit(/SECURITY.md)",
+      "Bash(git push * main)",
+      "Bash(git push * HEAD:main)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(netlify deploy *)",
+      "Bash(netlify env *)",
+      "Bash(netlify link *)",
+      "Bash(npx netlify *)",
+      "Bash(supabase db push *)",
+      "Bash(supabase link *)",
+      "Bash(npx supabase *)",
+      "Bash(gh secret *)",
+      "Bash(gh variable *)",
+      "Bash(gh repo edit *)",
+      "Bash(gh repo delete *)",
+      "Bash(gh api * rulesets*)",
+      "Bash(gh api * protection*)"
+    ]
+  }
+}
