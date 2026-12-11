@@ -35,6 +35,7 @@ Nothing in these documents is legal, tax or investment advice. Regulatory sectio
 | 13 | [Cost analysis](13-cost-analysis.md) | Free-tier limits, cost at 100 / 1,000 / 10,000 MAU, spending caps |
 | 14 | [Development roadmap](14-development-roadmap.md) | Phases 1–4 with exit criteria |
 | 15 | [Business Model Canvas](15-business-model-canvas.md) | The nine building blocks |
+| — | [Security prerequisites guide](security-prerequisites-guide.md) | Step-by-step instructions for the product owner to complete P1–P12 (rulesets, CODEOWNERS, Dependabot, Actions settings, Claude Code deny rules, 2FA, spend limits) |
 | — | [Expert roster](expert-roster.md) | The 15-agent team (Atlas … Launch): profiles, skills matrix, file ownership, collaboration, escalation, phase activation, governance, repository security prerequisites, inconsistencies with doc 09 |
 
 > **Team definition (2026-12-11):** [expert-roster.md](expert-roster.md) expands the eight agents proposed in [09 §3](09-agent-console.md) into a 15-agent team. It does **not** overwrite doc 09. Its §10 lists the inconsistencies (I1–I13) that need product-owner decisions before doc 09, doc 11 and the Phase 0 roadmap are updated. Its §2 lists security prerequisites (P1–P12) that must be completed before agents write code.

@@ -80,7 +80,7 @@ Audit run on **2026-12-11** against `juanjosevaldez/FinWiseJV` through the GitHu
 
 ### 2.2 Prerequisites to complete **before** any agent writes application code
 
-Owner: **PO / repository admin** (agents may draft instructions but must not change these settings; see governance §9).
+Owner: **PO / repository admin** (agents may draft instructions but must not change these settings; see governance §9). Step-by-step instructions: [security-prerequisites-guide.md](security-prerequisites-guide.md).
 
 | # | Prerequisite | Why |
 |---|---|---|
@@ -173,7 +173,7 @@ Prices (per million input/output tokens) from Anthropic's official model table, 
 | Balanced implementation | Claude Sonnet 5.5 (`claude-sonnet-5-5`) | $2 / $10 | Day-to-day coding, design specs, test writing, platform config |
 | Fast / bulk | Claude Haiku 5.5 (`claude-haiku-5-5`) | $0.10 / $0.50 (≤100K-token prompts) | Fixture generation, translation consistency checks, log triage, lint-style reviews; the in-app assistant's runtime |
 
-Cost levers (🧭): tune `effort` per task (Opus 5.5 defaults to `medium`; raise to `high` only for reviews of finance math, RLS and security); use prompt caching for stable project context (docs, standards); prefer one specialist plus its required reviewers per task instead of convening the whole team. ❓ Claude Code subagent `model` fields accept aliases (`opus`, `sonnet`, `haiku`, `inherit`). Confirm in code.claude.com/docs whether full model IDs can be pinned, so that alias upgrades don't silently change cost.
+Cost levers (🧭): tune `effort` per task (Opus 5.5 defaults to `medium`; raise to `high` only for reviews of finance math, RLS and security); use prompt caching for stable project context (docs, standards); prefer one specialist plus its required reviewers per task instead of convening the whole team. ✅ Claude Code subagent definitions accept `model` as an alias (`opus`, `sonnet`, `haiku`, `fable`), a **full model ID** (e.g., `claude-opus-5-5`) or `inherit`, plus a per-agent `effort` field (code.claude.com/docs/en/sub-agents, read 2026-12-11). 🧭 Pin full model IDs so that alias upgrades don't silently change cost or behavior.
 
 ---
 
@@ -236,7 +236,7 @@ Each profile lists: identifier and persona; one-line job; responsibilities; skil
 
 **Decision authority:** task assignment, prioritization *within* PO-approved scope, scheduling, choosing which reviewers apply (it may add reviewers but never remove mandatory ones). **Cannot** approve PRs, merge, deploy, change scope or budgets, or override Blueprint, Sentinel or Verity.
 
-**Tools & permissions:** `Read`, `Grep`, `Glob`; `Write`/`Edit` limited to planning docs (`docs/plans/**`, status reports); ability to invoke specialist agents; GitHub read (issues, PRs, checks). ❓ In Claude Code, subagents cannot themselves spawn subagents (verify in the current docs). Atlas therefore likely needs to run as the **main-session agent** rather than as a subagent. This needs to be designed in the next stage.
+**Tools & permissions:** `Read`, `Grep`, `Glob`; `Write`/`Edit` limited to planning docs (`docs/plans/**`, status reports); ability to invoke specialist agents; GitHub read (issues, PRs, checks). ✅ Claude Code subagents can spawn their own subagents, up to three layers below the main conversation by default (configurable with `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`; code.claude.com/docs/en/sub-agents, read 2026-12-11). Atlas can therefore run either as the main-session agent or as a subagent that delegates. 🧭 Running it as the main session is still simpler (one level fewer, its context is visible to the PO); decide in the next stage.
 
 **Restrictions:** no production code edits; no merges, deploys or settings changes; cannot bypass human approval; cannot grant tools or permissions; cannot start agents outside the phase plan without logging the reason and the estimated cost.
 
@@ -886,7 +886,7 @@ The previous research is **not overwritten**. Each item below is flagged for a P
 | I6 | [09 §2](09-agent-console.md) | The agent file body headings (Personality, Responsibilities, Permissions, Deliverables, Limitations) don't cover the roster fields (skills, collaborators, authority, model rationale, success criteria). | Extend the body format in the next stage (Forge), keeping 09's headings and adding: Skills, Collaborates with, Decision authority, Tools, Success criteria. The console parser must support the added headings. | ❓ PO |
 | I7 | [14 Phase 0](14-development-roadmap.md) | Says "Create `.claude/agents/*.md` for the eight agents". This stage explicitly defers creation, and the count is now 15. | Update the roadmap after approval: Phase 0 = roster approved → prerequisites P1–P12 → 15 agent definitions (Forge) → scaffold. | ❓ PO |
 | I8 | [09 §4](09-agent-console.md) | The console's job model is **one agent per job, chosen by the admin**. Atlas orchestrating multiple agents inside the console is not designed. | 🧭 Atlas produces a plan of sub-jobs inside the console; each sub-job is shown to the admin and starts only on confirmation (or auto-starts within a pre-approved budget). Requires an ADR in Phase 4. | ❓ PO |
-| I9 | Claude Code behavior | Claude Code subagents cannot spawn other subagents (❓ verify in the current docs). An orchestrator **subagent** therefore could not delegate. | Run Atlas as the main-session agent; specialists as subagents. Decide in the next stage. | ❓ verify |
+| I9 | Claude Code behavior | *Corrected 2026-12-11:* the first version of this roster assumed subagents cannot spawn subagents. ✅ The current docs say they can, up to three layers by default. | Atlas may run as the main-session agent (🧭 preferred for transparency) or as a delegating subagent. Keep nesting shallow (Atlas → specialist → at most one helper) to control cost. | 🧭 Decide in next stage |
 | I10 | [09 §5](09-agent-console.md), P2 | A fine-grained PAT acts as the PO. PRs it opens are authored by the PO, who cannot approve their own PR if approvals are required. | Prefer a GitHub App (bot identity) before enabling required approvals, or use "0 approvals + required checks + PO merge" until then. | ❓ PO |
 | I11 | [13](13-cost-analysis.md) | Cost analysis covers operating costs only; **development-time AI usage** by the 15-agent team is not estimated. | Atlas + Launch produce a development budget estimate per phase before Phase 1; the PO sets the cap. | ❓ PO |
 | I12 | [10 §3.5](10-security-and-compliance.md) | Marked secret scanning/push protection availability as ❓. | Now ✅ verified enabled (public repository). Update 10 in a later docs pass. | Resolved (doc update pending) |
