@@ -34,7 +34,7 @@
 | Danger | `#F87171` | 6.21:1 |
 | Warning | `#FBBF24` | 10.29:1 |
 
-Typography: system font stack (or Inter, self-hosted); base 16 px; line-height 1.5; tabular numerals (`font-variant-numeric: tabular-nums`) for amounts. Spacing on a 4 px grid; radius 12–16 px on cards. Implement it as Tailwind theme tokens using `darkMode: 'class'` + `prefers-color-scheme` default (❓ check the Tailwind v4 configuration syntax at implementation).
+Typography: **system font stack** (PO decision 2026-12-12, roster I13; no Inter, no bundled Apple fonts); base 16 px; line-height 1.5; tabular numerals (`font-variant-numeric: tabular-nums`) for amounts. Spacing on a 4 px grid; radius 12–16 px on cards. Implement it as Tailwind theme tokens using `darkMode: 'class'` + `prefers-color-scheme` default (❓ check the Tailwind v4 configuration syntax at implementation).
 
 ## 3. Information architecture & navigation
 
@@ -119,6 +119,7 @@ The Assistant tab, with AI consent off or AI unavailable, shows **Insights** (th
 Budgeting basics (50/30/20 and zero-based) · Emergency funds · Understanding credit scores (what they are, how FICO/VantageScore work at a high level, your free annual credit reports at AnnualCreditReport.com) · Interest rates, APR vs APY · Inflation · Investing basics (diversification, risk, fees, compound growth; Investor.gov) · Debt repayment strategies · Fraud and scam prevention (FTC, CFPB). Each lesson: 3–5 minute read, key takeaways, a related calculator, sources and a "last reviewed" date. The Financial Analyst agent drafts; a human reviews.
 
 ## Unresolved decisions
-- ❓ Brand assets (logo, icon set) and font choice.
+- ❓ Brand assets (logo, icon set). Font: system stack (decided 2026-12-12).
+- Glass materials (roster I4, decided 2026-12-12): these tokens stay the baseline; any translucent material layer needs solid fallbacks, verified worst-case contrast and PO approval of the Sable + Wren proposal before this document changes.
 - ❓ Spanish/Portuguese regional variants.
 - ❓ Whether to show a gauge or a simple bar for the health score (usability test).

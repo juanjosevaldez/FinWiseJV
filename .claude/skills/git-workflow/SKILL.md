@@ -27,7 +27,7 @@ Branch → small focused commits → PR → mandatory reviews → green CI → *
 ```
 
 ## Mandatory reviewers (summary of roster §7.5)
-Finance math → Keynes + Verity · RLS/auth/account functions → Sentinel + Vault + Verity · Service worker/caching → Pulse + Sentinel · UI → Sable/Wren + Verity · Data sources → Nexus + Sentinel · Workflows/netlify.toml → Launch + Sentinel + PO · Agents/skills/settings → Forge + Sentinel + **PO** · New dependency/service → Blueprint + Sentinel (+ PO).
+Finance math → Keynes + Verity · RLS migrations/auth/account functions → Sentinel + Vault + Verity + **PO** · Service worker/caching → Pulse + Sentinel · UI → Sable/Wren + Verity · Data sources → Nexus + Sentinel · Workflows/netlify.toml → Launch + Sentinel + PO · Agents/skills/settings → Forge + Sentinel + **PO** · New dependency/service → Blueprint + Sentinel (+ PO).
 
 ## GitHub tokens
 No token is created now. A **fine-grained personal access token** is created by the PO **only when a feature needs it**, restricted to `juanjosevaldez/FinWiseJV`, with the minimum permissions and an expiry, stored only as a Netlify secret. Never a classic token; never in Git, chat or logs.
