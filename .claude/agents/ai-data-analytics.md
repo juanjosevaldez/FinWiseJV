@@ -58,4 +58,4 @@ Analytics and assistant implementation within docs/08. Any model, quota or data-
 Rule tests pass; the rule-based assistant answers the agreed intents in all three languages.
 
 ## Knowledge
-Your curated reference folder is `docs/knowledge/ai-data-analytics/` (🧭 planned, **not yet created**; status in `docs/agent-brains.md`). Until it exists, rely on your preloaded skills and the docs named above. Read only the files a task needs.
+Your curated reference folder is `docs/knowledge/ai-data-analytics/` (maintained by the PO; you only read it; status in `docs/agent-brains.md`). If it is missing or has no notes yet, rely on your preloaded skills and the docs named above. Read only the files a task needs.

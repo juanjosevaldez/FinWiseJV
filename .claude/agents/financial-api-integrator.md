@@ -58,4 +58,4 @@ Integration details within approved providers.
 Core app unaffected by any upstream outage (tested); attributions present; licensing register re-verified each release.
 
 ## Knowledge
-Your curated reference folder is `docs/knowledge/financial-api-integrator/` (🧭 planned, **not yet created**; status in `docs/agent-brains.md`). Until it exists, rely on your preloaded skills and the docs named above. Read only the files a task needs.
+Your curated reference folder is `docs/knowledge/financial-api-integrator/` (maintained by the PO; you only read it; status in `docs/agent-brains.md`). If it is missing or has no notes yet, rely on your preloaded skills and the docs named above. Read only the files a task needs.

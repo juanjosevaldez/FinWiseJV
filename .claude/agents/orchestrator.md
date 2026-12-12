@@ -58,4 +58,4 @@ Task assignment, sequencing and prioritization within PO-approved scope; may add
 Clear plans; fast, correct handoffs; ≤ 10% of tasks blocked > 3 days; no governance violations; no paid service activated; the PO always knows what is done, blocked and waiting for a decision.
 
 ## Knowledge
-Your curated reference folder is `docs/knowledge/orchestrator/` (🧭 planned, **not yet created**; status in `docs/agent-brains.md`). Until it exists, rely on your preloaded skills and the docs named above. Read only the files a task needs.
+Your curated reference folder is `docs/knowledge/orchestrator/` (maintained by the PO; you only read it; status in `docs/agent-brains.md`). If it is missing or has no notes yet, rely on your preloaded skills and the docs named above. Read only the files a task needs.

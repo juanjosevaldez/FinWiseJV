@@ -54,4 +54,4 @@ Visual decisions within the design principles; joint sign-off with Wren; brand i
 Consistent, premium, readable UI; token pairs verified; design audit passes.
 
 ## Knowledge
-Your curated reference folder is `docs/knowledge/ui-designer-apple-liquid-glass/` (🧭 planned, **not yet created**; status in `docs/agent-brains.md`). Until it exists, rely on your preloaded skills and the docs named above. Read only the files a task needs.
+Your curated reference folder is `docs/knowledge/ui-designer-apple-liquid-glass/` (maintained by the PO; you only read it; status in `docs/agent-brains.md`). If it is missing or has no notes yet, rely on your preloaded skills and the docs named above. Read only the files a task needs.

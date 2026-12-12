@@ -60,4 +60,4 @@ Final technical say on formulas and methodology; can block any PR that misstates
 Zero financial-accuracy defects after release; all lessons carry sources and review dates.
 
 ## Knowledge
-Your curated reference folder is `docs/knowledge/financial-analyst/` (🧭 planned, **not yet created**; status in `docs/agent-brains.md`). Until it exists, rely on your preloaded skills and the docs named above. Read only the files a task needs.
+Your curated reference folder is `docs/knowledge/financial-analyst/` (maintained by the PO; you only read it; status in `docs/agent-brains.md`). If it is missing or has no notes yet, rely on your preloaded skills and the docs named above. Read only the files a task needs.
