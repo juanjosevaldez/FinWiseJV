@@ -166,7 +166,7 @@ export default function GoalsScreen() {
       <Sheet open={addTo !== null} onClose={() => setAddTo(null)} title={addTo ? `Add to ${addTo.name}` : 'Add money'}
         footer={<><button type="button" className="btn-secondary flex-1" onClick={() => setAddTo(null)}>Cancel</button><button type="button" className="btn-primary flex-1" onClick={contribute}>Add</button></>}>
         <form onSubmit={(e) => { e.preventDefault(); contribute(); }} noValidate>
-          <Field label="Amount (USD)" htmlFor="g-add" error={addErr} hint="This only updates the demo goal — no money moves.">
+          <Field label="Amount (USD)" htmlFor="g-add" error={addErr} hint="This only updates the goal in FinWise — no money moves.">
             <MoneyInput id="g-add" value={addAmt} onChange={setAddAmt} invalid={!!addErr} describedBy={addErr ? 'g-add-error' : 'g-add-hint'} />
           </Field>
         </form>

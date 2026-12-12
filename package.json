@@ -1,7 +1,7 @@
 {
   "name": "finwise",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "FinWise — Your Money, Made Simple. Educational personal finance prototype with fictional data.",
   "type": "module",
   "license": "UNLICENSED",

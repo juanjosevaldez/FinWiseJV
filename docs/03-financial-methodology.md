@@ -46,6 +46,8 @@ DTI = Σ minimum (or scheduled) monthly debt payments / gross monthly income
 coverage_months = liquid_savings / essential_monthly_expenses
 ```
 - `liquid_savings`: balances the user marks as emergency or liquid (cash, checking surplus, savings). It excludes retirement and investment accounts. 🧭
+- **Prototype v0.2 implementation:** `liquid_savings = max(0, current_balance)`, where `current_balance = starting_balance + Σ income − Σ expenses` over transactions dated **on or after** the starting-balance date (earlier transactions are already inside the starting balance, so they are not counted twice). `src/lib/finance/metrics.ts` `currentBalance`.
+- **Planned income (v0.2):** the profile's monthly take-home income is used for a complete month only when **no** income was recorded in it; recorded income always wins and the two are never added (`effectiveIncome`). The score screen says how many months used it.
 - `essential_monthly_expenses`: average over the last 3 complete months of categories flagged *essential* (housing, utilities, groceries, transport, insurance, minimum debt payments, healthcare). The user can override it.
 - Common guidance targets **3–6 months** of essential expenses (CFPB emergency-savings resources discuss starting small and building up). FinWise uses 6 months as "full score". 🧭
 

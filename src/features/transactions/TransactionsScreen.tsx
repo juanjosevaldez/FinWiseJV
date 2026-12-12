@@ -54,7 +54,7 @@ export default function TransactionsScreen() {
     <div>
       <PageHeader
         title="Transactions"
-        subtitle="Demo transactions — add, edit or delete any of them."
+        subtitle={data.mode === 'demo' ? 'Demo transactions — add, edit or delete any of them.' : 'Your transactions — add, edit or delete any of them.'}
         action={<button type="button" className="btn-primary hidden sm:inline-flex" onClick={openNew}><Plus size={18} aria-hidden /> Add</button>}
       />
 
@@ -94,8 +94,8 @@ export default function TransactionsScreen() {
           ))}
         </div>
       ) : (
-        <EmptyState icon="🧾" title="No transactions found" body={data.transactions.length ? 'Try another month, filter or search.' : 'All demo transactions were deleted.'}
-          action={data.transactions.length ? <button type="button" className="btn-primary" onClick={openNew}><Plus size={18} aria-hidden /> Add transaction</button> : <button type="button" className="btn-primary" onClick={resetDemo}><RotateCcw size={18} aria-hidden /> Restore demo data</button>} />
+        <EmptyState icon="🧾" title="No transactions found" body={data.transactions.length ? 'Try another month, filter or search.' : data.mode === 'demo' ? 'All demo transactions were deleted.' : 'Add your first income or expense to get started.'}
+          action={data.transactions.length || data.mode === 'personal' ? <button type="button" className="btn-primary" onClick={openNew}><Plus size={18} aria-hidden /> Add transaction</button> : <button type="button" className="btn-primary" onClick={resetDemo}><RotateCcw size={18} aria-hidden /> Restore demo data</button>} />
       )}
 
       <button type="button" onClick={openNew} className="btn-primary fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-30 h-14 w-14 rounded-full p-0 shadow-xl sm:hidden" aria-label="Add transaction">

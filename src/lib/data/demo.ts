@@ -1,5 +1,5 @@
 import type { Cents } from '../finance/money';
-import type { AppData, Transaction } from './types';
+import type { AppData, Profile, Transaction } from './types';
 import { addMonths, monthKey } from './dates';
 
 /**
@@ -66,8 +66,18 @@ export function createDemoData(today: string): AppData {
   transactions.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 
   return {
-    version: 1,
-    profile: { name: 'Alex Rivera', grossMonthlyIncomeCents: $(5400), liquidSavingsCents: $(5200), currency: 'USD', locale: 'en-US' },
+    version: 2,
+    mode: 'demo',
+    profile: {
+      name: 'Alex Rivera',
+      // Balance at the start of the current month; this month's transactions move it from there.
+      startingBalanceCents: $(5200),
+      balanceDate: `${currentMonth}-01`,
+      monthlyIncomeCents: $(4200),
+      grossMonthlyIncomeCents: $(5400),
+      currency: 'USD',
+      locale: 'en-US',
+    },
     transactions,
     budgets: {
       housing: $(1450), utilities: $(190), groceries: $(500), transport: $(260), insurance: $(145), health: $(80),
@@ -84,5 +94,26 @@ export function createDemoData(today: string): AppData {
       { id: 'd2', name: 'Car loan', balanceCents: $(9400), apr: 0.069, minPaymentCents: $(285) },
       { id: 'd3', name: 'Student loan', balanceCents: $(14800), apr: 0.055, minPaymentCents: $(165) },
     ],
+  };
+}
+
+/** An empty personal profile: no transactions, budgets, goals or debts. */
+export function createEmptyData(today: string, profile: Partial<Pick<Profile, 'name'>> = {}): AppData {
+  return {
+    version: 2,
+    mode: 'personal',
+    profile: {
+      name: profile.name ?? '',
+      startingBalanceCents: 0 as Cents,
+      balanceDate: today,
+      monthlyIncomeCents: 0 as Cents,
+      grossMonthlyIncomeCents: 0 as Cents,
+      currency: 'USD',
+      locale: 'en-US',
+    },
+    transactions: [],
+    budgets: {},
+    goals: [],
+    debts: [],
   };
 }

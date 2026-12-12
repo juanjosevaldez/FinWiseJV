@@ -4,7 +4,7 @@ import { useStore } from '../../app/store';
 import { href } from '../../app/router';
 import { Card, PageHeader, SeverityIcon, Disclaimer } from '../../components/ui';
 import { buildInsights } from '../../lib/insights/insights';
-import { answer, SUGGESTED_QUESTIONS, type Answer } from '../../lib/insights/assistant';
+import { answer, greetName, SUGGESTED_QUESTIONS, type Answer } from '../../lib/insights/assistant';
 
 interface Msg { id: number; from: 'user' | 'bot'; text: string; link?: Answer['link'] }
 
@@ -12,7 +12,7 @@ export default function AssistantScreen() {
   const { data, currentMonth } = useStore();
   const insights = useMemo(() => buildInsights(data, currentMonth, 6), [data, currentMonth]);
   const [msgs, setMsgs] = useState<Msg[]>([
-    { id: 0, from: 'bot', text: `Hi ${data.profile.name.split(' ')[0]}! I'm the FinWise assistant. I use simple rules and your demo data to explain your money — no AI service, nothing leaves this device. What would you like to know?` },
+    { id: 0, from: 'bot', text: `${greetName(data.profile.name, 'Hi')}! I'm the FinWise assistant. I use simple rules and the data in this browser to explain your money — no AI service, nothing leaves this device. What would you like to know?` },
   ]);
   const [q, setQ] = useState('');
   const endRef = useRef<HTMLDivElement>(null);
@@ -32,7 +32,7 @@ export default function AssistantScreen() {
 
   return (
     <div>
-      <PageHeader title="Assistant" subtitle="Smart, rule-based recommendations from your demo data." />
+      <PageHeader title="Assistant" subtitle="Smart, rule-based recommendations from your data." />
       <div className="grid gap-5 lg:grid-cols-[1fr_1.1fr] [&>*]:min-w-0">
         <Card>
           <h2 className="section-title mb-3 flex items-center gap-2"><Sparkles size={18} className="text-brand-800 dark:text-brand-400" aria-hidden /> Recommendations for you</h2>
@@ -84,7 +84,7 @@ export default function AssistantScreen() {
           </div>
         </Card>
       </div>
-      <Disclaimer>The assistant gives general educational information based on fictional demo data. It does not give investment, legal or tax advice.</Disclaimer>
+      <Disclaimer>The assistant gives general educational information based on the data you enter or the fictional demo. It does not give investment, legal or tax advice.</Disclaimer>
     </div>
   );
 }

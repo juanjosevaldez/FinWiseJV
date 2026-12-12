@@ -187,7 +187,7 @@ export function EmptyState({ icon, title, body, action }: { icon: ReactNode; tit
 export function Disclaimer({ children }: { children?: ReactNode }) {
   return (
     <p className="caption mt-6 text-center">
-      {children ?? 'Educational prototype with fictional data. FinWise is not a bank or financial adviser.'}
+      {children ?? 'Educational prototype. FinWise is not a bank or financial adviser, and nothing here is financial advice.'}
     </p>
   );
 }

@@ -5,6 +5,7 @@ import { href, useRoute } from './router';
 import { ThemeContext, useTheme } from './theme';
 import { ToastProvider } from '../components/toast';
 import { Logo } from '../components/Logo';
+import { Footer } from '../components/Credits';
 
 const HomeScreen = lazy(() => import('../features/home/HomeScreen'));
 const TransactionsScreen = lazy(() => import('../features/transactions/TransactionsScreen'));
@@ -106,6 +107,7 @@ function Shell() {
             <Suspense fallback={<div className="py-24 text-center caption" role="status">Loading…</div>}>
               <Screen path={path} />
             </Suspense>
+            <Footer />
           </main>
         </div>
       </div>

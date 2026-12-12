@@ -1,7 +1,7 @@
 import type { AppData, Transaction } from '../data/types';
 import { category } from '../data/categories';
 import { monthKey, monthLabel } from '../data/dates';
-import { budgetLines, completeMonths, monthSummary, overview } from '../finance/metrics';
+import { budgetLines, completeMonths, effectiveMonthSummary, monthSummary, overview } from '../finance/metrics';
 import { debtPlan } from '../finance/debtPlan';
 import { formatMoney, formatPercent, type Cents } from '../finance/money';
 import { monthlyInterest } from '../finance/calculators';
@@ -48,7 +48,7 @@ export function findRecurring(txs: Transaction[], months: string[]): Recurring[]
   return out.sort((a, b) => b.monthlyCents - a.monthlyCents);
 }
 
-/** Deterministic, rule-based insights for the demo user (docs/08 §2). Never shames; at most `limit`. */
+/** Deterministic, rule-based insights for the user's data (docs/08 §2). Never shames; at most `limit`. */
 export function buildInsights(data: AppData, currentMonth: string, limit = 10): Insight[] {
   const fmt = (c: number) => formatMoney(c as Cents, { currency: data.profile.currency, locale: data.profile.locale });
   const out: Insight[] = [];
@@ -58,7 +58,7 @@ export function buildInsights(data: AppData, currentMonth: string, limit = 10): 
 
   // Negative cash flow in the last complete month
   if (lastMonth) {
-    const s = monthSummary(data.transactions, lastMonth);
+    const s = effectiveMonthSummary(data.transactions, lastMonth, data.profile.monthlyIncomeCents);
     if (s.netCents < 0) {
       out.push({ id: 'negative-cash-flow', severity: 'alert', title: `You spent more than you earned in ${monthLabel(lastMonth, 'en-US', 'short')}`,
         body: `Expenses were ${fmt(-s.netCents)} higher than income. Look at your largest categories to find room for next month.`,
@@ -104,7 +104,7 @@ export function buildInsights(data: AppData, currentMonth: string, limit = 10): 
   if (ov.emergencyMonths !== null && ov.emergencyMonths < 3) {
     const target3 = ov.essentialCents * 3;
     out.push({ id: 'emergency-gap', severity: 'tip', title: 'Grow your safety cushion',
-      body: `Your savings cover ${ov.emergencyMonths.toFixed(1)} months of essential costs. Reaching 3 months means saving ${fmt(target3 - data.profile.liquidSavingsCents)} more.`,
+      body: `Your savings cover ${ov.emergencyMonths.toFixed(1)} months of essential costs. Reaching 3 months means saving ${fmt(target3 - ov.liquidCents)} more.`,
       action: { label: 'View goals', route: '/goals' } });
   }
 

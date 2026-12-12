@@ -1,13 +1,14 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
-import type { AppData, Debt, Goal, Transaction } from '../lib/data/types';
-import { createDemoData } from '../lib/data/demo';
+import type { AppData, Debt, Goal, Profile, Transaction } from '../lib/data/types';
+import { createDemoData, createEmptyData } from '../lib/data/demo';
 import { localToday, monthKey } from '../lib/data/dates';
+import { cleanName, LEGACY_STORAGE_KEY, parseSaved, STORAGE_KEY } from '../lib/data/storage';
 import type { Cents } from '../lib/finance/money';
 
-/** Demo state only: fictional data kept in this browser's localStorage. No accounts, no cloud. */
-const STORAGE_KEY = 'finwise-demo-v1';
+/** Editable profile fields. The data mode, currency and locale are not edited here. */
+export type ProfileUpdate = Partial<Pick<Profile, 'name' | 'startingBalanceCents' | 'balanceDate' | 'monthlyIncomeCents' | 'grossMonthlyIncomeCents'>>;
 
-type Action =
+export type Action =
   | { type: 'tx/upsert'; tx: Transaction }
   | { type: 'tx/delete'; id: string }
   | { type: 'budget/set'; categoryId: string; limitCents: Cents }
@@ -15,14 +16,14 @@ type Action =
   | { type: 'goal/delete'; id: string }
   | { type: 'debt/upsert'; debt: Debt }
   | { type: 'debt/delete'; id: string }
-  | { type: 'profile/set'; liquidSavingsCents?: Cents; grossMonthlyIncomeCents?: Cents }
+  | { type: 'profile/set'; profile: ProfileUpdate }
   | { type: 'reset'; data: AppData };
 
 function sortTx(txs: Transaction[]): Transaction[] {
   return [...txs].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.id.localeCompare(a.id)));
 }
 
-function reducer(state: AppData, a: Action): AppData {
+export function reducer(state: AppData, a: Action): AppData {
   switch (a.type) {
     case 'tx/upsert': {
       const exists = state.transactions.some((t) => t.id === a.tx.id);
@@ -49,46 +50,29 @@ function reducer(state: AppData, a: Action): AppData {
     }
     case 'debt/delete':
       return { ...state, debts: state.debts.filter((d) => d.id !== a.id) };
-    case 'profile/set':
-      return {
-        ...state,
-        profile: {
-          ...state.profile,
-          ...(a.liquidSavingsCents !== undefined ? { liquidSavingsCents: a.liquidSavingsCents } : {}),
-          ...(a.grossMonthlyIncomeCents !== undefined ? { grossMonthlyIncomeCents: a.grossMonthlyIncomeCents } : {}),
-        },
-      };
+    case 'profile/set': {
+      const u = a.profile;
+      const profile: Profile = { ...state.profile };
+      if (u.name !== undefined) profile.name = cleanName(u.name);
+      if (u.startingBalanceCents !== undefined) profile.startingBalanceCents = u.startingBalanceCents;
+      if (u.balanceDate !== undefined) profile.balanceDate = u.balanceDate;
+      if (u.monthlyIncomeCents !== undefined) profile.monthlyIncomeCents = u.monthlyIncomeCents;
+      if (u.grossMonthlyIncomeCents !== undefined) profile.grossMonthlyIncomeCents = u.grossMonthlyIncomeCents;
+      return { ...state, profile };
+    }
     case 'reset':
       return a.data;
   }
 }
 
-function isAppData(x: unknown): x is AppData {
-  if (!x || typeof x !== 'object') return false;
-  const o = x as Record<string, unknown>;
-  const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
-  const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
-  if (o.version !== 1 || !isObj(o.profile) || !isObj(o.budgets)) return false;
-  if (!Array.isArray(o.transactions) || !Array.isArray(o.goals) || !Array.isArray(o.debts)) return false;
-  const p = o.profile;
-  if (typeof p.name !== 'string' || !isNum(p.grossMonthlyIncomeCents) || !isNum(p.liquidSavingsCents) || typeof p.currency !== 'string' || typeof p.locale !== 'string') return false;
-  if (!Object.values(o.budgets).every(isNum)) return false;
-  return (
-    o.transactions.every((t) => isObj(t) && typeof t.id === 'string' && typeof t.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.date) && typeof t.description === 'string' && typeof t.categoryId === 'string' && (t.type === 'income' || t.type === 'expense') && isNum(t.amountCents)) &&
-    o.goals.every((g) => isObj(g) && typeof g.id === 'string' && typeof g.name === 'string' && typeof g.emoji === 'string' && isNum(g.targetCents) && isNum(g.savedCents) && isNum(g.monthlyCents) && isNum(g.annualRate)) &&
-    o.debts.every((d) => isObj(d) && typeof d.id === 'string' && typeof d.name === 'string' && isNum(d.balanceCents) && isNum(d.apr) && isNum(d.minPaymentCents))
-  );
-}
-
 function load(today: string): AppData {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed: unknown = JSON.parse(raw);
-      if (isAppData(parsed)) return parsed;
-    }
+    const saved = parseSaved(localStorage.getItem(STORAGE_KEY), today);
+    if (saved) return saved;
+    const legacy = parseSaved(localStorage.getItem(LEGACY_STORAGE_KEY), today);
+    if (legacy) return legacy;
   } catch {
-    /* corrupted or unavailable storage → fresh demo */
+    /* storage unavailable → fresh demo */
   }
   return createDemoData(today);
 }
@@ -98,7 +82,10 @@ interface Store {
   dispatch: (a: Action) => void;
   today: string;
   currentMonth: string;
+  /** Replace everything with the fictional demo household. */
   resetDemo: () => void;
+  /** Replace everything with an empty personal profile (keeps the name if one was set). */
+  startEmpty: () => void;
 }
 const Ctx = createContext<Store | null>(null);
 
@@ -108,12 +95,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
     } catch {
-      /* storage full or disabled: the demo still works in memory */
+      /* storage full or disabled: the app still works in memory */
     }
   }, [data]);
   const value = useMemo<Store>(
-    () => ({ data, dispatch, today, currentMonth: monthKey(today), resetDemo: () => dispatch({ type: 'reset', data: createDemoData(today) }) }),
+    () => ({
+      data,
+      dispatch,
+      today,
+      currentMonth: monthKey(today),
+      resetDemo: () => dispatch({ type: 'reset', data: createDemoData(today) }),
+      startEmpty: () => dispatch({ type: 'reset', data: createEmptyData(today, { name: data.mode === 'personal' ? data.profile.name : '' }) }),
+    }),
     [data, today],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

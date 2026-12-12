@@ -13,7 +13,7 @@ import { centsToMajor, formatMoney, majorToCents, type Cents } from '../../lib/f
 import type { Debt } from '../../lib/data/types';
 
 const TOOLS = [
-  { id: 'debt', emoji: '🏔️', title: 'Debt payoff planner', desc: 'Snowball vs. avalanche with your demo debts' },
+  { id: 'debt', emoji: '🏔️', title: 'Debt payoff planner', desc: 'Snowball vs. avalanche with your debts' },
   { id: 'loan', emoji: '🚗', title: 'Loan payment', desc: 'Monthly payment and total interest' },
   { id: 'card', emoji: '💳', title: 'Credit card payoff', desc: 'How long a fixed payment takes' },
   { id: 'growth', emoji: '🌱', title: 'Compound growth', desc: 'See how regular saving grows' },
@@ -189,9 +189,10 @@ function GoalCalc() {
 
 function EmergencyCalc() {
   const { data, currentMonth } = useStore();
-  const essential = useMemo(() => overview(data, currentMonth).essentialCents, [data, currentMonth]);
+  const ov = useMemo(() => overview(data, currentMonth), [data, currentMonth]);
+  const essential = ov.essentialCents;
   const [ess, setEss] = useState(essential > 0 ? centsToMajor(essential).toFixed(2) : '3000');
-  const [have, setHave] = useState(String(centsToMajor(data.profile.liquidSavingsCents)));
+  const [have, setHave] = useState(String(centsToMajor(ov.liquidCents)));
   const [target, setTarget] = useState<'3' | '6'>('6');
   const [save, setSave] = useState('300');
   const E = num(ess, 0, 1_000_000), H = num(have, 0, 100_000_000), S = num(save, 0, 1_000_000);
@@ -200,7 +201,7 @@ function EmergencyCalc() {
     <Card>
       <div className="mb-4"><Segmented label="Target" value={target} onChange={setTarget} options={[{ value: '3', label: '3 months' }, { value: '6', label: '6 months' }]} /></div>
       <div className="grid gap-x-3 sm:grid-cols-3">
-        <Num id="e-e" label="Essential costs / month" prefix="$" value={ess} onChange={setEss} hint="Prefilled from your demo average" />
+        <Num id="e-e" label="Essential costs / month" prefix="$" value={ess} onChange={setEss} hint="Prefilled from your 3-month average" />
         <Num id="e-h" label="Savings you have" prefix="$" value={have} onChange={setHave} />
         <Num id="e-s" label="You can save / month" prefix="$" value={save} onChange={setSave} />
       </div>
@@ -237,7 +238,7 @@ function DebtPlanner() {
   return (
     <div className="space-y-5">
       <Card>
-        <h2 className="section-title mb-3">Your demo debts</h2>
+        <h2 className="section-title mb-3">Your debts</h2>
         <ul className="space-y-3">
           {data.debts.map((d) => (
             <li key={d.id} className="rounded-2xl border border-slate-200 p-3 dark:border-white/10">
