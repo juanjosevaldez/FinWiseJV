@@ -43,6 +43,7 @@ Nothing in these documents is legal, tax or investment advice. Regulatory sectio
 | — | [Legal drafts](legal/README.md) | Privacy policy, terms of use, financial disclaimers and the legal review checklist for the educational prototype (drafts, not legal advice) |
 | — | [Supabase backup and recovery](ops/supabase-backup-recovery.md) | Manual backups, recovery, reactivation after an inactivity pause on Supabase Free |
 | — | [Execution modes](agents/execution-modes.md) | How to run Atlas and the team so permissions and guards apply; limits in other environments; the real security controls |
+| — | [Agent brains](agent-brains.md) | Each agent's model, effort, reason for the model, personality, professional behavior, expertise and knowledge-folder status |
 | — | [Expert roster](expert-roster.md) | The 15-agent team (Atlas … Launch): profiles, skills matrix, file ownership, collaboration, escalation, phase activation, governance, repository security prerequisites, inconsistencies with doc 09 |
 
 > **Team definition (2026-12-11):** [expert-roster.md](expert-roster.md) expands the eight agents proposed in [09 §3](09-agent-console.md) into a 15-agent team. It does **not** overwrite doc 09. Its §10 lists the inconsistencies (I1–I16; I11 and I14–I16 resolved by the zero-cost policy) that need product-owner decisions before doc 09, doc 11 and the Phase 0 roadmap are updated. Its §2 lists security prerequisites (P1–P12) that must be completed before agents write code.

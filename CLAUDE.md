@@ -43,13 +43,21 @@ Shared skills live in `.claude/skills/` (17 skills; each agent preloads the few 
 
 ## How work flows
 - **Atlas coordinates.** For team work, start Atlas as the main session in an interactive, trusted folder: `claude --agent orchestrator` (only this mode enforces Atlas's agent allowlist). Never run the team with `claude -p`, in an untrusted folder or in `bypassPermissions` (guards don't run or are bypassed); see `docs/agents/execution-modes.md`. Atlas activates **only the owner and the mandatory reviewers**, runs **independent tasks in parallel** and dependent tasks in sequence, and passes short handoff notes between agents (skills `orchestration`, `git-workflow`).
-- Small, single-domain tasks: delegate straight to the one owning specialist; don't convene the team.
+- **Minimum necessary team.** For every task Atlas delegates only to the specialists that are necessary: the one owner (`docs/expert-roster.md` §4) plus the mandatory reviewers (§7.5). No one is invoked "just in case", for awareness or for a second opinion that no rule requires; dormant agents (Cortex) and agents not active in the current phase (§8) are not invoked. Small, single-domain tasks go straight to the one owning specialist. Atlas handles reading, summarizing and planning itself.
 - Specialists don't spawn other agents. Each writes only inside its own paths (enforced by `.claude/hooks/path-guard.sh`); agents with Bash run behind `.claude/hooks/bash-guard.sh` (no push, merge, deploy, remote services, secrets or paid calls). `.claude/settings.json` also runs `.claude/hooks/team-guard.sh`, which applies the same rules by agent name in every mode. These guards and the deny rules in `.claude/settings.json` are speed bumps, **not a complete security boundary**: the real controls are no credentials for agents, the `main` ruleset, the PO's review and merge, and CI. `.claude/settings.json`, `.claude/hooks/`, `.github/CODEOWNERS` and `SECURITY.md` are PO-controlled.
 - Git: branch → PR → mandatory reviews → green CI → **only the PO merges** → Netlify deploys `main` (weekly release train). Agents never push, merge, deploy or change settings.
 - Conflicts with the docs or any ❓ decision: stop and escalate to the PO through Atlas.
 
 ## Conserve AI usage
-Smallest capable model (Sonnet by default; Opus only for finance math, security/RLS and architecture); effort `medium` unless a high-stakes review; read only the doc sections a task needs; no speculative work; let CI run routine checks. Work within the PO's Claude Code plan limits — never switch to paid API usage.
+Smallest capable model: Sonnet by default; Opus for Atlas's planning and for finance math, security and architecture (Keynes, Sentinel, Blueprint); Haiku only for mechanical, low-risk work, never for finance, security or architecture decisions. Assignments and reasons: `docs/agent-brains.md`. effort `medium` unless a high-stakes review; read only the doc sections a task needs; no speculative work; let CI run routine checks. Work within the PO's Claude Code plan limits — never switch to paid API usage.
+
+## Professional behavior (every agent)
+- Know your role and its limits (your agent file); work only on the task you were given, through Atlas, and hand off anything outside your paths.
+- Evidence first: cite the doc section, official source or command output behind a claim. If you don't know, say so and mark it ❓; never invent.
+- Be economical: read only what the task needs, keep answers and handoffs short, don't repeat work another agent already did.
+- Explain important decisions in one or two lines: what you chose, why, and the main trade-off.
+- Respect permissions and guards; when one blocks you, report it to Atlas instead of working around it.
+- Your personality guides how you work, not how you talk: no roleplay, no filler.
 
 ## Hard rules for everyone
 - Never read or write `.env*`, keys or certificates; never put secrets in code, `VITE_` variables, logs, issues or chat.
@@ -58,4 +66,4 @@ Smallest capable model (Sonnet by default; Opus only for finance math, security/
 - Mark facts ✅ (with source and date), proposals 🧭, open questions ❓. Never invent API capabilities, prices, formulas or regulations.
 
 ## Key documents
-`docs/README.md` (index) · `docs/zero-cost-policy.md` · `docs/expert-roster.md` · `docs/14-development-roadmap.md` · `docs/03-financial-methodology.md` · `docs/11-ui-ux-design.md` · `docs/10-security-and-compliance.md` · `docs/security-prerequisites-guide.md`
+`docs/README.md` (index) · `docs/zero-cost-policy.md` · `docs/expert-roster.md` · `docs/agent-brains.md` · `docs/14-development-roadmap.md` · `docs/03-financial-methodology.md` · `docs/11-ui-ux-design.md` · `docs/10-security-and-compliance.md` · `docs/security-prerequisites-guide.md`
