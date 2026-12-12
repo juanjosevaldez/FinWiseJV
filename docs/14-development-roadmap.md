@@ -14,7 +14,7 @@
 ## Phase 0 — Foundations (setup)
 - ✅ Research and planning docs (this folder), expert roster, zero-cost policy.
 - Security prerequisites P1–P12 ([security-prerequisites-guide.md](security-prerequisites-guide.md)), all on free GitHub features. Baseline files are in review in a separate PR.
-- ✅ (2026-12-12, in review) 15 project subagents in `.claude/agents/`, 17 shared skills in `.claude/skills/`, path and command guard hooks in `.claude/hooks/`, and the root `CLAUDE.md` ([expert-roster.md](expert-roster.md) §12).
+- ✅ (2026-12-12, merged in PR #3; models and personalities refined in [agent-brains.md](agent-brains.md)) 15 project subagents in `.claude/agents/`, 17 shared skills in `.claude/skills/`, path and command guard hooks in `.claude/hooks/`, and the root `CLAUDE.md` ([expert-roster.md](expert-roster.md) §12).
 - Repository scaffold: Vite + React + TS + Tailwind, ESLint/Prettier, Vitest, Playwright, GitHub Actions CI (public repo → free minutes).
 - Connect Netlify (Free) to the repo on a **`*.netlify.app` subdomain**; Deploy Previews on PRs (0 credits).
 - Feature-flag skeleton with free defaults; CI job that runs tests with paid flags off.

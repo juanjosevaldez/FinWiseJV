@@ -146,19 +146,19 @@ Lines of authority: **PO → Atlas → specialists.** Blueprint (technical), Sen
 
 | # | Persona | Agent identifier (🧭) | One-line job | Recommended model (🧭) | Activation |
 |---|---|---|---|---|---|
-| 1 | **Atlas** | `orchestrator` | Plans, delegates, tracks and reports work; the PO's single point of contact | Claude Sonnet 5.5 (effort medium); Opus 5.5 only for phase planning | Always on during active work |
-| 2 | **Forge** | `meta-agent` | Designs, evaluates and improves the agents themselves | Claude Sonnet 5.5; Opus 5.5 (effort high) for agent-definition reviews | Phase 0, then periodic retros |
+| 1 | **Atlas** | `orchestrator` | Plans, delegates, tracks and reports work; the PO's single point of contact | Claude Opus 5.5 (effort medium) | Always on during active work |
+| 2 | **Forge** | `meta-agent` | Designs, evaluates and improves the agents themselves | Claude Sonnet 5.5 (effort medium) | Phase 0, then periodic retros |
 | 3 | **Blueprint** | `software-architect` | Owns the technical architecture, standards and integration patterns | Claude Opus 5.5 (effort high for reviews, medium otherwise) | Phase 0–1 heavy, then on demand |
 | 4 | **Keynes** | `financial-analyst` | Owns financial methodology, the finance engine and education accuracy | Claude Opus 5.5 (effort high) | Phases 1–3; on demand after |
 | 5 | **Nexus** | `financial-api-integrator` | Integrates and operates external financial data sources | Claude Sonnet 5.5 | Phase 2; on demand |
 | 6 | **Pulse** | `mobile-pwa-expert` | Makes FinWise installable, fast and safely offline on iPhone and Android | Claude Sonnet 5.5 | Phase 1 heavy; on demand |
 | 7 | **Pixel** | `frontend-engineer` | Builds the React/TypeScript UI, charts, forms and navigation | Claude Sonnet 5.5 | Phases 1–4 |
-| 8 | **Vault** | `backend-database-engineer` | Builds Supabase schema, RLS, auth and user-data functions | Claude Opus 5.5 | Phase 1.5, Phase 4; on demand |
+| 8 | **Vault** | `backend-database-engineer` | Builds Supabase schema, RLS, auth and user-data functions | Claude Sonnet 5.5 (RLS/auth reviewed by Sentinel on Opus) | Phase 1.5, Phase 4; on demand |
 | 9 | **Sentinel** | `security-compliance` | Threat-models, reviews and guards privacy and regulatory positioning | Claude Opus 5.5 (effort high) | Reviewer in all phases (event-driven) |
-| 10 | **Cortex** | `agent-console-engineer` | Builds the admin-only Agent Console and its approval workflow | Claude Opus 5.5 | **Dormant**: Phase 4B is disabled by the zero-cost policy |
+| 10 | **Cortex** | `agent-console-engineer` | Builds the admin-only Agent Console and its approval workflow | Claude Opus 5.5 (effort medium) | **Dormant**: Phase 4B is disabled by the zero-cost policy |
 | 11 | **Sable** | `ui-designer-apple-liquid-glass` | Designs FinWise's premium, Apple-inspired visual identity | Claude Sonnet 5.5 (vision) | Phase 0–1 heavy; on demand |
 | 12 | **Wren** | `ux-designer-apple-hig` | Designs journeys, navigation and interactions following HIG principles | Claude Sonnet 5.5 | Phase 0–1 heavy; on demand |
-| 13 | **Insight** | `ai-data-analytics` | Builds analytics, insights, forecasts and the rule-based assistant (the optional AI assistant stays disabled) | Claude Sonnet 5.5; Opus 5.5 for insight-rule reviews | Phases 1 (rules), 2, 3 |
+| 13 | **Insight** | `ai-data-analytics` | Builds analytics, insights, forecasts and the rule-based assistant (the optional AI assistant stays disabled) | Claude Sonnet 5.5 | Phases 1 (rules), 2, 3 |
 | 14 | **Verity** | `qa-engineer` | Independently tests everything, especially the money math | Claude Sonnet 5.5; Haiku 5.5 for bulk fixtures | All build phases |
 | 15 | **Launch** | `netlify-engineer` | Runs hosting, deploys, functions config, caching, monitoring and costs | Claude Sonnet 5.5 | Phase 0, then per release |
 
@@ -168,24 +168,18 @@ Identifiers for Sable and Wren were given by the PO. The other identifiers are �
 
 Development agents run **inside the PO's existing Claude Code plan** ([zero-cost-policy](zero-cost-policy.md) Z10). They cost no extra money, but every model consumes the plan's **usage limits**, and larger models consume them faster. The API prices below (✅ Anthropic model table, as used in [04 §8](04-api-research.md)) are kept only as a **relative weight** of each model:
 
-| Tier | Model | Relative weight (API $/MTok in/out) | Use for |
+| Tier | Model | Relative weight (API $/MTok in/out) | Assigned to (frontmatter `model`) |
 |---|---|---|---|
 | Highest capability | Claude Fable 5.2 (`claude-fable-5-2`) | $8 / $40 | **Not used** under the zero-cost policy |
-| Deep reasoning | Claude Opus 5.5 (`claude-opus-5-5`) | $4 / $20 | Only judgment-heavy work: finance methodology and math reviews, RLS/security, architecture decisions, phase planning, agent-definition reviews |
-| Balanced implementation (**default**) | Claude Sonnet 5.5 (`claude-sonnet-5-5`) | $2 / $10 | Orchestration, day-to-day coding, design specs, test writing, platform config, analytics |
-| Fast / bulk | Claude Haiku 5.5 (`claude-haiku-5-5`) | $0.10 / $0.50 | Fixtures, translation consistency checks, log triage, lint-style reviews |
+| Deep reasoning | Claude Opus 5.5 (`claude-opus-5-5`) | $4 / $20 | **Atlas** (planning and delegation, effort `medium`), **Blueprint** (architecture, `medium`), **Keynes** (finance math, `high`), **Sentinel** (security, `high`), **Cortex** (dormant, `medium`) |
+| Balanced implementation (**default**) | Claude Sonnet 5.5 (`claude-sonnet-5-5`) | $2 / $10 | Forge, Nexus, Pulse, Pixel, Vault, Sable, Wren, Insight, Verity, Launch (all effort `medium`) |
+| Fast / bulk | Claude Haiku 5.5 (`claude-haiku-5-5`) | $0.10 / $0.50 | No agent by default. Atlas may pass `model: haiku` on an Agent call for mechanical, low-risk work (fixtures, translation consistency checks, log triage); **never** for finance, security, RLS or architecture decisions |
 
-Usage levers (binding, [zero-cost-policy §8](zero-cost-policy.md)): one owner plus mandatory reviewers per task; effort `medium` by default and `high` only for finance, RLS, security and architecture reviews; targeted reads instead of whole-doc context; CI (free) for routine checks; no speculative work. When the plan's limit is reached, work waits for the reset; agents never switch to API billing. ✅ Claude Code subagent definitions accept `model` as an alias (`opus`, `sonnet`, `haiku`, `fable`), a **full model ID** (e.g., `claude-opus-5-5`) or `inherit`, plus a per-agent `effort` field (code.claude.com/docs/en/sub-agents, read 2026-12-11). 🧭 Pin full model IDs so that alias upgrades don't silently change usage or behavior.
+This table is the single source of truth for model assignments; it matches `.claude/agents/*.md` and is explained per agent in [agent-brains.md](agent-brains.md) (PO decision 2026-12-12).
 
-*Change log:* the first version of this section (2026-12-11) priced agents in dollars and defaulted Atlas, Forge and Insight to Opus. Under the zero-cost policy, Atlas, Forge and Insight default to Sonnet, and Fable is not used.
+Usage levers (binding, [zero-cost-policy §8](zero-cost-policy.md)): one owner plus mandatory reviewers per task; effort `medium` by default and `high` only for finance, RLS, security and architecture reviews (Atlas may raise a single task's effort with the Agent call's `effort` parameter); targeted reads instead of whole-doc context; CI (free) for routine checks; no speculative work. When the plan's limit is reached, work waits for the reset; agents never switch to API billing. ✅ Claude Code subagent definitions accept `model` as an alias (`opus`, `sonnet`, `haiku`, `fable`), a **full model ID** (e.g., `claude-opus-5-5`) or `inherit`, plus a per-agent `effort` field (code.claude.com/docs/en/sub-agents, read 2026-12-11). 🧭 Pin full model IDs so that alias upgrades don't silently change usage or behavior.
 
----|---|---|---|
-| Highest capability | Claude Fable 5.2 (`claude-fable-5-2`) | $8 / $40 | **Exception only.** A one-off architecture or security deep review approved by the PO |
-| Deep reasoning (default for judgment-heavy roles) | Claude Opus 5.5 (`claude-opus-5-5`) | $4 / $20 | Orchestration, architecture, finance methodology, security, RLS, agent design, Agent Console |
-| Balanced implementation | Claude Sonnet 5.5 (`claude-sonnet-5-5`) | $2 / $10 | Day-to-day coding, design specs, test writing, platform config |
-| Fast / bulk | Claude Haiku 5.5 (`claude-haiku-5-5`) | $0.10 / $0.50 (≤100K-token prompts) | Fixture generation, translation consistency checks, log triage, lint-style reviews; the in-app assistant's runtime |
-
-Cost levers (🧭): tune `effort` per task (Opus 5.5 defaults to `medium`; raise to `high` only for reviews of finance math, RLS and security); use prompt caching for stable project context (docs, standards); prefer one specialist plus its required reviewers per task instead of convening the whole team. ✅ Claude Code subagent definitions accept `model` as an alias (`opus`, `sonnet`, `haiku`, `fable`), a **full model ID** (e.g., `claude-opus-5-5`) or `inherit`, plus a per-agent `effort` field (code.claude.com/docs/en/sub-agents, read 2026-12-11). 🧭 Pin full model IDs so that alias upgrades don't silently change cost or behavior.
+*Change log:* 2026-12-11, first version priced agents in dollars and defaulted Atlas, Forge and Insight to Opus. Zero-cost edition: Atlas, Forge and Insight moved to Sonnet; Fable not used. **2026-12-12 (PO):** Atlas back to Opus (orchestration quality, effort `medium`); Vault to Sonnet (no database in the MVP; RLS stays gated by Sentinel on Opus); the stale pre-zero-cost table that followed this section was removed (it contradicted the one above).
 
 ---
 
@@ -252,7 +246,7 @@ Each profile lists: identifier and persona; one-line job; responsibilities; skil
 
 **Restrictions:** no production code edits; no merges, deploys or settings changes; cannot bypass human approval; cannot grant tools or permissions; cannot start agents outside the phase plan without logging the reason and the estimated cost.
 
-**Model:** Claude Sonnet 5.5, effort `medium`; Opus 5.5 only for phase planning (zero-cost update).
+**Model:** Claude Opus 5.5, effort `medium` (PO decision 2026-12-12; see §3.3).
 
 **Success criteria:** every task has one owner and its required reviewers; PO receives a weekly status; ≤ 10% of tasks blocked > 3 days; phase exit criteria met on schedule ±20%; work fits within the Claude Code plan's usage limits; no paid service activated; no governance violations.
 
@@ -281,7 +275,7 @@ Each profile lists: identifier and persona; one-line job; responsibilities; skil
 
 **Restrictions:** cannot merge its own changes; cannot alter `.claude/settings.json` permission rules or hooks without the PO; cannot create new agents without PO approval; cannot weaken governance text.
 
-**Model:** Claude Sonnet 5.5; Opus 5.5, effort `high`, for agent-definition reviews (zero-cost update).
+**Model:** Claude Sonnet 5.5, effort `medium`.
 
 **Success criteria:** 100% of agents pass their eval suite before activation; measurable reduction in rework and handoff failures quarter over quarter; zero unauthorized permission expansions; agent definitions stay consistent with this roster.
 
@@ -310,7 +304,7 @@ Each profile lists: identifier and persona; one-line job; responsibilities; skil
 
 **Restrictions:** no feature implementation; no changes to security policies or settings; must not override Sentinel on security or Keynes on financial methodology.
 
-**Model:** Claude Opus 5.5, effort `high` for reviews and `medium` otherwise. Fable 5.2 is not used (zero-cost policy).
+**Model:** Claude Opus 5.5, effort `medium`; Atlas raises a single review to `high` when it is high-stakes. Fable 5.2 is not used (zero-cost policy).
 
 **Success criteria:** every ❓ architectural item has an ADR before its phase starts; no architecture drift found in audits; performance budgets met; zero custom servers introduced.
 
@@ -458,7 +452,7 @@ Each profile lists: identifier and persona; one-line job; responsibilities; skil
 
 **Restrictions:** never queries or exports production user data; never disables RLS; never ships the service-role key to the client; never applies migrations to production (that is a PO-triggered release step).
 
-**Model:** Claude Opus 5.5 (security-critical data design).
+**Model:** Claude Sonnet 5.5, effort `medium` (PO decision 2026-12-12); RLS, auth and grants are reviewed by Sentinel on Opus 5.5 with effort `high`.
 
 **Success criteria:** RLS isolation matrix 100% pass on every table; Supabase advisors report no "RLS disabled" findings; account deletion verified end-to-end; zero data-isolation incidents.
 
@@ -551,7 +545,7 @@ Each profile lists: identifier and persona; one-line job; responsibilities; skil
 
 **Restrictions:** no use of Apple trademarks or proprietary assets; no decorative effects that lower contrast below AA or hurt performance budgets; no direct edits to component logic.
 
-**Model:** Claude Sonnet 5.5 (vision-capable for screenshot reviews; Opus 5.5 for the initial identity work if quality requires it).
+**Model:** Claude Sonnet 5.5, effort `medium` (vision-capable for screenshot reviews).
 
 **Success criteria:** all token pairs meet WCAG 2.2 AA (text ≥ 4.5:1; non-text ≥ 3:1) in both themes, including on glass surfaces; design consistency audit passes; usability testers describe the look as "trustworthy" and "premium" (🧭 qualitative test); no performance regressions from effects.
 
@@ -610,7 +604,7 @@ Each profile lists: identifier and persona; one-line job; responsibilities; skil
 
 **Restrictions:** the assistant must not compute figures itself, recommend securities, guarantee returns, make lending decisions or execute transactions; never send real user data during development; never log prompts or answers that contain financial data; no access to the Agent Console.
 
-**Model:** Claude Sonnet 5.5; Opus 5.5 for insight-rule and safety reviews. The in-app assistant is **rule-based** by default; if the PO ever enables AI, its runtime would be Claude Haiku 5.5 ([08 §3](08-ai-financial-assistant.md)).
+**Model:** Claude Sonnet 5.5, effort `medium`. The in-app assistant is **rule-based** by default; if the PO ever enables AI, its runtime would be Claude Haiku 5.5 ([08 §3](08-ai-financial-assistant.md)).
 
 **Success criteria:** 100% pass on safety/refusal evals; ≥ 95% on numeric verification; insights match engine outputs exactly; the rule-based assistant answers the agreed intent list in all three languages; the app stays fully usable with AI disabled (the default).
 
@@ -856,7 +850,7 @@ Legend: **●** active (engaged on most tasks in the phase) · **◐** on demand
 Cost-control rules (🧭):
 - Atlas invokes **only the owner and the mandatory reviewers** for each task; dormant agents are never invoked "just in case".
 - Default effort `medium`; `high` only for finance, RLS, security and architecture reviews. Fable 5.2 is not used.
-- Haiku 5.5 for bulk or mechanical work (fixtures, translation consistency checks, log triage).
+- Haiku 5.5 only for bulk or mechanical work (fixtures, translation consistency checks, log triage), chosen per task by Atlas; never for finance, security or architecture.
 - Read only the doc sections a task needs; cite sections instead of pasting them.
 - Development runs within the PO's existing Claude Code plan ($0 additional). Atlas plans work to fit the plan's usage limits, reports usage weekly, and parks non-critical work when limits are close. No paid top-ups ([zero-cost-policy](zero-cost-policy.md) Z10).
 - Automated CI (not agents) does routine verification; agents are used for authoring and judgment.
@@ -929,7 +923,7 @@ The previous research is **not overwritten**. Each item below is flagged for a P
 2. Decide the open items in §10 (Atlas will present them as a decision list; I11 and I14–I16 are already resolved by the zero-cost policy).
 3. Complete security prerequisites **P1–P12** (§2.2). The repository admin must do them, not agents.
 4. Confirm the zero-cost setup: no payment methods on Netlify, Supabase or for Actions; the repository stays public; no Anthropic API key; no extra usage on the Claude plan ([zero-cost-policy](zero-cost-policy.md)).
-5. ✔ (2026-12-12, in review) The 15 `.claude/agents/*.md` files, 17 shared skills, guard hooks and root `CLAUDE.md` are drafted (§12). Next: PO approval of that PR, then agent evals, before any application code is written.
+5. ✔ (2026-12-12, merged in PR #3) The 15 `.claude/agents/*.md` files, 17 shared skills, guard hooks and root `CLAUDE.md` are drafted (§12). Next: PO approval of that PR, then agent evals, before any application code is written.
 
 ---
 
@@ -943,6 +937,7 @@ The previous research is **not overwritten**. Each item below is flagged for a P
 - `.claude/hooks/path-guard.sh`: blocks Edit/Write outside the agent's own paths (§4). `.claude/hooks/bash-guard.sh`: blocks push, merge, deploy, repository settings, remote Supabase/Netlify actions, secrets and `.env` files, and network calls to anything except localhost.
 - Only Atlas has the Agent tool. Validated with `claude plugin validate` and a hook test suite (see the PR).
 - Execution modes, their limits and the real security controls: [agents/execution-modes.md](agents/execution-modes.md).
+- Models, efforts, personalities and knowledge folders per agent: [agent-brains.md](agent-brains.md).
 
 ### 12.2 Skills matrix → skill files
 

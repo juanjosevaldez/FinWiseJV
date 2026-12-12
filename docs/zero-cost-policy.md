@@ -197,7 +197,7 @@ Rules: flags default to the free behavior; a missing variable means "off"; tests
 ## 8. Token economy for development agents (binding)
 
 1. **One owner plus mandatory reviewers** per task. Atlas never convenes the whole team; dormant agents are not invoked ([expert-roster §8](expert-roster.md)).
-2. **Smallest capable model**: Sonnet 5.5 for implementation, specs, tests and orchestration; Haiku 5.5 for mechanical work (fixtures, translation checks, log triage); Opus 5.5 only for finance-math, RLS/security and architecture judgments; Fable 5.2 **not used**.
+2. **Smallest capable model**: Sonnet 5.5 for implementation, specs and tests; Haiku 5.5 for mechanical work (fixtures, translation checks, log triage); Opus 5.5 only for Atlas's orchestration (PO decision 2026-12-12, [agent-brains](agent-brains.md)) and finance-math, RLS/security and architecture judgments; Fable 5.2 **not used**.
 3. **Effort `medium` by default**; `high` only for the reviews named above.
 4. **Targeted context**: read only the doc sections and files a task needs (use search before reading whole files); cite sections instead of pasting them; keep briefs and handoffs short (templates in [expert-roster §7.2](expert-roster.md)).
 5. **No speculative work**: no "nice to have" refactors, no unrequested research, no regenerating unchanged files.

@@ -14,10 +14,10 @@ Sources: `docs/expert-roster.md`, `docs/zero-cost-policy.md` §8, official docs 
 ## Subagent file (`.claude/agents/[identifier].md`)
 - Frontmatter starts on line 1. Required: `name` (lowercase-hyphen identifier from roster §3.2), `description` (one or two sentences: when to delegate). Keep descriptions short - all descriptions share a 15,000-token budget.
 - `tools`: explicit allowlist (least privilege). Only Atlas lists `Agent`. Reviewers and designers get no `Bash`.
-- `model`: full ID (`claude-sonnet-5-5` default; `claude-opus-5-5` only for finance math, RLS/security, architecture; `claude-haiku-5-5` for bulk). Never Fable. `effort`: `medium` unless the roster says `high`.
+- `model`: full ID, as assigned in `docs/agent-brains.md` (`claude-sonnet-5-5` default; `claude-opus-5-5` only for orchestration (Atlas), finance math, security and architecture; `claude-haiku-5-5` only per task for bulk work). Never Fable. `effort`: `medium` unless the roster says `high`.
 - `skills`: preload ≤ 4 relevant skills - their **full text** is injected at every start, so each one costs tokens.
 - `hooks`: every agent with `Edit`/`Write` uses `.claude/hooks/path-guard.sh` with its path allow-list from roster §4; every agent with `Bash` uses `.claude/hooks/bash-guard.sh`. Hooks run only after the PO accepts the workspace trust dialog.
-- Body sections: Persona · Mission · Responsibilities · Expertise · Communication style · Tools and permissions · Quality standards · Restrictions · Handoffs · Decision authority · Success criteria. Point to docs instead of copying them.
+- Body sections: Persona (traits in bold, from `docs/agent-brains.md`) · Mission · Responsibilities · How you work (reasoning and decision principles, 2-5 bullets) · Communication style · Tools and permissions · Quality standards · Restrictions · Decision authority · Success criteria · Knowledge. Point to docs instead of copying them; behavior shared by every agent lives once in CLAUDE.md ("Professional behavior"). Personality serves performance: no roleplay.
 
 ## Skill file (`.claude/skills/[name]/SKILL.md`)
 - `description` first states what and when (≤ ~300 characters; listing budget is small). `user-invocable: false` for background knowledge.
