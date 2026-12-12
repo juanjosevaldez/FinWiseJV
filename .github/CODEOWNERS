@@ -1,0 +1,15 @@
+# Default: the product owner reviews everything
+*                                   @juanjosevaldez
+
+# Sensitive paths (see docs/expert-roster.md §4 and docs/09-agent-console.md §3)
+/.github/                           @juanjosevaldez
+/.claude/                           @juanjosevaldez
+/supabase/                          @juanjosevaldez
+/netlify.toml                       @juanjosevaldez
+/netlify/functions/admin*           @juanjosevaldez
+/netlify/functions/agent-job*       @juanjosevaldez
+/netlify/functions/account-*        @juanjosevaldez
+/src/features/admin/                @juanjosevaldez
+/src/lib/finance/                   @juanjosevaldez
+/docs/10-security-and-compliance.md @juanjosevaldez
+/SECURITY.md                        @juanjosevaldez
