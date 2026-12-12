@@ -26,7 +26,7 @@ Why this mode:
 | Interactive session that delegates to the `orchestrator` subagent | ❌ Type list ignored: Atlas could start **any** available agent type | ✅ Run in the specialists it starts | ✅ Apply | Allowed for single tasks; the deny rules block the unguarded `general-purpose`, `claude` and `statusline-setup` agents and the dormant Cortex |
 | Folder not trusted, or only a parent folder trusted | Enforced if `--agent` is used | ❌ **Not run** (no dialog is offered for a parent-only trust) | ✅ Apply | **Not allowed**: trust the project folder itself first |
 | `claude -p` (headless), the Agent SDK, CI jobs | Enforced if `--agent` is used | ❌ **Not run**: a `-p`/SDK session never shows the trust dialog | ✅ Apply (deny rules); `permissions.allow` rules are ignored | **Not allowed** for agent work |
-| Claude Code on the web / cloud sessions | Enforced if the session starts as Atlas | ❓ Not verified for project-agent hooks; the session uses the checked-out branch's `.claude/` files (✅ observed 2026-12-12: deny rules changed live when the branch changed) | ✅ Apply | Allowed with care; the cloud environment's network policy and the GitHub proxy are extra limits; verify the guards with a harmless blocked command before real work |
+| Claude Code on the web / cloud sessions | Enforced if the session starts as Atlas | ❓ Not verified for project-agent hooks | ⚠️ **Partly.** Observed 2026-12-12 in a cloud session after checking out PR #1's branch mid-session: the `Agent(...)` denies took effect at once, but the `Bash(...)` denies did **not** block (`printenv HOME` and `git push --force origin <missing-ref>` ran). Cause not verified (mid-session reload or the cloud runtime) | **Not approved for team work** until a fresh cloud session confirms the Bash denies and the guards block; the cloud network policy and GitHub proxy are extra limits |
 | Desktop app / IDE extensions | Same as CLI when started as Atlas | ✅ Run after the folder trust dialog (VS Code shows its own dialog) | ✅ Apply | Allowed, same rules as CLI |
 | Remote Control started in a subfolder | — | ❌ Follows the `-p` column unless that subfolder or its repository is trusted | ✅ Apply | Start from the repository root |
 | Live Agent Console (doc 09) | Not Claude Code | Not applicable | Not applicable | **Postponed** (PO decision D6) |
@@ -64,5 +64,6 @@ It requires editing `.claude/settings.json`, which is PO-controlled (deny rule `
 - [ ] Start from the repository root with `claude --agent orchestrator`, in an interactive session.
 - [ ] Accept the workspace trust dialog for this folder (once).
 - [ ] Check that the guards are active: ask Atlas to have a specialist run `git push --dry-run`. It must be blocked.
+- [ ] Check that the deny rules are active: in the main session, ask Claude to run `printenv HOME`. It must be refused. If it runs, stop: the session is not enforcing `.claude/settings.json`.
 - [ ] Don't use `-p`, `bypassPermissions` or an untrusted folder for agent work.
 - [ ] No production credentials in the environment.

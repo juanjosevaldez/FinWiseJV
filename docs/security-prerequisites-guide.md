@@ -245,7 +245,7 @@ Important limits (✅ from the same docs page):
 - Because Edit to `.claude/settings.json` is denied, you change this file yourself (or approve an exception).
 - `Agent(general-purpose)`, `Agent(claude)` and `Agent(statusline-setup)` are denied because those built-in agents run without the team's guard hooks; `Agent(agent-console-engineer)` is denied while Cortex is dormant. Remove a line only by your own decision.
 - `npx supabase *` and `npx netlify *` are denied. Agents run the local CLIs by name (`supabase start`, `netlify dev`) after you install them, or through reviewed `npm run` scripts.
-- ✅ Observed 2026-12-12: these rules take effect in a running Claude Code session as soon as a branch containing the file is checked out.
+- Observed 2026-12-12 in a Claude Code cloud session that checked out PR #1's branch mid-session: the `Agent(...)` denies took effect at once, but the `Bash(...)` denies did not block. Until a fresh session confirms them, treat the Bash denies as unverified, and rely on the ruleset, missing credentials and your review ([agents/execution-modes.md](agents/execution-modes.md)).
 
 ## Step 5 — Decide the approval model (P2)
 
