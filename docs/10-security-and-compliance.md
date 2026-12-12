@@ -11,6 +11,8 @@ FinWise is a **personal finance education and self-tracking tool**. It:
 - ❌ does **not** give personalized investment advice about specific securities or manage assets;
 - ❌ is **not** a bank, credit union, broker-dealer, investment adviser or licensed financial planner, and must never present itself as one.
 
+Draft legal texts and the legal review checklist (PO decision D13, 2026-12-12): [legal/](legal/README.md).
+
 Required public statements (🧭): a footer disclaimer ("FinWise provides educational tools and information, not financial, investment, tax or legal advice. FinWise is not a bank or licensed adviser."), a clear "Financial Health Score is not a credit score" notice, and source attributions (FRED notice, CoinGecko attribution).
 
 ## 2. US regulatory considerations (research notes)
@@ -25,17 +27,17 @@ Required public statements (🧭): a footer disclaimer ("FinWise provides educat
 | **CFPB Personal Financial Data Rights rule (Dodd-Frank §1033, 12 CFR 1033)** | Governs consumer-authorized data access from financial institutions via third parties | Not applicable while FinWise does not connect to banks. Relevant if an open-banking import is added in the future. ❓ Monitor the rule's status. |
 | **State money transmitter laws** | Apply to moving or holding money | Not applicable (no funds flow). |
 | **State privacy laws** (e.g., CCPA/CPRA in California, and other state comprehensive privacy laws) | Applicability depends on thresholds (revenue, number of consumers, data sales) | Likely below thresholds initially. 🧭 Still honor the core rights: access/export, deletion, no sale/sharing of personal data, a clear notice at collection. |
-| **COPPA** | Children under 13 | 🧭 Terms require users to be **13+** (❓ or 18+, a product decision); no targeting of children; no knowingly collecting data from under-13s. Student personas assume 18+ for accounts. |
+| **COPPA** | Children under 13 | Terms require users to be **18+** (PO decision D16, 2026-12-12); no targeting of children; no knowingly collecting data from under-13s. Student personas assume 18+ for accounts. |
 | **CAN-SPAM** | Commercial email | Only transactional emails initially; any marketing is opt-in with unsubscribe. |
 | **ADA / accessibility** | Accessibility litigation risk for websites | WCAG 2.2 AA target ([11](11-ui-ux-design.md)). |
 | **Data-source terms** | FRED, CoinGecko, Alpha Vantage licenses | See [04](04-api-research.md): FRED notice + terms pass-through; no Alpha Vantage free key in production. |
 
-International note: Spanish and Portuguese support may attract EU/Portugal (GDPR) and Brazil (LGPD) users. ❓ Decide whether to serve these regions at launch; if so, GDPR/LGPD duties (lawful basis, DPA with processors, data transfers) apply.
+International note: the initial region is the **United States** (PO decision D17); Spanish and Portuguese are offered as languages, not as regional launches. Spanish and Portuguese support may attract EU/Portugal (GDPR) and Brazil (LGPD) users. Before serving those regions, review them; if so, GDPR/LGPD duties (lawful basis, DPA with processors, data transfers) apply.
 
 ## 3. Security controls (aligned with OWASP Top 10 and OWASP ASVS)
 
 ### 3.1 Authentication & sessions
-- Supabase Auth: email + magic link and/or OAuth; password policy if passwords are enabled (length ≥ 12, breached-password check where available ❓ verify the Supabase feature and plan).
+- Supabase Auth: **Google OAuth first** (PO decision D11, 2026-12-12; no email sign-in or SMTP initially); email + magic link and/or other OAuth providers only by later decision; password policy if passwords are enabled (length ≥ 12, breached-password check where available ❓ verify the Supabase feature and plan).
 - **MFA (TOTP) mandatory for admins**; optional for users. Admin actions require `aal2`.
 - Sessions: Supabase JWT access tokens with refresh rotation. 🧭 Short access-token lifetime (default ~1 h) and sign-out on all devices. Shared-device mode: no persistent session and an inactivity timeout (15 min).
 - Account recovery via email; re-authentication for account deletion, data export and email change.
@@ -113,6 +115,6 @@ International note: Spanish and Portuguese support may attract EU/Portugal (GDPR
 
 ## Unresolved decisions
 - ❓ GLBA Safeguards Rule applicability (counsel).
-- ❓ Minimum age (13+ vs 18+).
+- ✔ Minimum age: 18+ (D16).
 - ❓ Launch geographies (US only vs EU/Brazil → GDPR/LGPD).
 - ❓ Error-tracking vendor and its data processing terms.

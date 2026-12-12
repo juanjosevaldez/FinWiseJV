@@ -1,5 +1,7 @@
 # 04 — API and External Service Research
 
+> **Zero-cost policy (2026-12-11):** only free sources are used ([zero-cost-policy.md](zero-cost-policy.md) §4). Frankfurter, FRED (public-domain series), BLS and Treasury Fiscal Data are allowed; CoinGecko is **off by default** until its terms are confirmed; Alpha Vantage is **not allowed**; the Claude API is **off by default** (no key is created). Paid plan prices below are reference only.
+
 Research date: **2026-12-11**. "✅ Verified" means the fact was read on the official page linked in that row on this date. Prices and limits change; the **Backend agent must re-verify before integrating** and record the date in the code comment or config.
 
 ## 1. Vibe Coding API Directory (mcp-api.netlify.app)
@@ -91,7 +93,7 @@ Source: https://supabase.com/pricing (read 2026-12-11), https://supabase.com/doc
 - ⚠️ The free-tier pause risk means a low-traffic production project could pause. 🧭 Move to Pro before public launch of cloud sync, or accept guest-mode-only availability during pauses.
 - Licensing: Supabase is open source (Apache 2.0 for most components); it can be self-hosted later if needed.
 
-## 8. Claude API (Anthropic) ✅ Recommended for optional AI
+## 8. Claude API (Anthropic) — optional, **off by default** under the zero-cost policy
 
 Sources: platform.claude.com/docs (model and pricing tables, as cached 2026-11 in Anthropic's official API skill; re-verify on the pricing page)
 
@@ -110,7 +112,7 @@ Sources: platform.claude.com/docs (model and pricing tables, as cached 2026-11 i
 
 ## 9. GitHub REST API (for the Agent Console)
 
-See [09](09-agent-console.md). Uses: contents API (read files), git database API (blobs/trees/commits/refs) or contents API (create/update files on a branch), pulls API (open PRs), checks/statuses (read CI results). Auth: a **fine-grained personal access token restricted to `juanjosevaldez/FinWiseJV`** with minimal permissions, or (better long-term) a GitHub App installation token.
+See [09](09-agent-console.md). Uses: contents API (read files), git database API (blobs/trees/commits/refs) or contents API (create/update files on a branch), pulls API (open PRs), checks/statuses (read CI results). Auth: a **fine-grained personal access token restricted to `juanjosevaldez/FinWiseJV`** with minimal permissions, created by the PO **only when a feature needs it** (PO decision D7, 2026-12-12; a GitHub App is not planned).
 
 ## 10. Caching and quota strategy (🧭)
 

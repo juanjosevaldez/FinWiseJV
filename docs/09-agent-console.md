@@ -1,5 +1,7 @@
 # 09 — Agent Console and Multi-Agent Development System
 
+> **Zero-cost policy (2026-12-11):** the live Agent Console requires the paid Claude API, so it is **disabled by default** (`AGENT_CONSOLE_MODE=off`, roadmap track 4B). At $0, development agents work through Claude Code (the PO's existing plan) and GitHub pull requests, with the same approval rules. **PO decision (2026-12-12):** postponed until the core application is functional. This document is kept as the design for that later activation ([zero-cost-policy.md](zero-cost-policy.md)). Netlify Agent Runners are **not allowed** (they consume the shared credit pool).
+
 > Phase 4. An **administrator-only** area inside the deployed app (`/admin`) for working with the development agents that are defined in `.claude/agents/`. It is completely separate from the public financial assistant and **has no access to user financial records**.
 
 ## 1. Goals
@@ -50,7 +52,7 @@ The console reads the files **from the repository at build time** (bundled as JS
 | **QA & Testing** | Sonnet/Opus | Test plans, unit/integration/e2e tests, a11y tests, regression | `tests/**`, `e2e/**`, `**/*.test.ts` | Production code (except test helpers) | Test suites, test reports |
 
 **Global restrictions for all agents (enforced in code, not only in prompts):**
-- **Protected paths that no agent proposal may touch:** `.github/workflows/**`, `netlify.toml` (security headers and redirects), `supabase/migrations/**` files containing `policy`/`grant`/`alter role`, `netlify/functions/admin*`, `netlify/functions/*auth*`, `src/features/admin/**`, `.claude/agents/**`, `CODEOWNERS`, `.env*`, `package.json` scripts/`dependencies` (dependency changes need separate human review), and any file matching secret patterns. Changes to these paths are made by a human directly, outside the console.
+- **Protected paths that no agent proposal may touch:** `.github/workflows/**`, `netlify.toml` (security headers and redirects), `supabase/migrations/**` files containing `policy`/`grant`/`alter role`, `netlify/functions/admin*`, `netlify/functions/*auth*`, `src/features/admin/**`, `.claude/agents/**`, `CODEOWNERS`, `.env*`, `package.json` scripts/`dependencies` (dependency changes need separate human review), and any file matching secret patterns. Changes to these paths are made by a human directly, outside the console. *(PO decision 2026-12-12, roster I3: this protection applies to **console proposals**. In development PRs from Claude Code sessions, agents may author these paths with mandatory Sentinel review plus PO review via CODEOWNERS. The job model for multi-agent work inside the console, roster I8, is deferred to the console ADR.)*
 - No access to Supabase user tables; the agent runtime has **no** Supabase service key for the `public` schema (only a restricted DB role for `admin.agent_*` tables).
 - No network tools other than the GitHub read API scoped to the repository and documentation fetches from an allow-list.
 
@@ -131,6 +133,6 @@ stateDiagram-v2
 - The agent runtime cannot query `public.*` tables (tested with the DB role).
 
 ## Unresolved decisions
-- ❓ PAT (MVP) vs GitHub App: the timing of the switch.
+- ✔ Decided 2026-12-12 (PO decision D7): a **fine-grained personal access token, created only when necessary and restricted to this repository**; no GitHub App planned. The console itself is **postponed until the core application is functional** (D6).
 - ❓ Self-hosted loop vs Managed Agents vs Claude Code Actions.
 - ❓ Whether agent definitions are editable from the console (proposed: no; they are a protected path).
