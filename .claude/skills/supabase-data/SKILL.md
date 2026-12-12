@@ -12,7 +12,7 @@ metadata:
 Sources: `docs/07-database-design.md` (§3 tables, §4 RLS, §6 deletion/export, §8 migrations), `docs/13-cost-analysis.md` §4 (free limits).
 
 ## Development rules
-- **Local stack only** (`supabase start`, `supabase db reset`) with fictional seed data. Never link, push to or query a remote project; never use a service-role key.
+- **Local stack only** (`supabase start`, `supabase db reset`; run the CLI by name or via a reviewed `npm run` script, never `npx supabase`, which is denied) with fictional seed data. Never link, push to or query a remote project; never use a service-role key.
 - Every schema change is a migration in `supabase/migrations/` (timestamped, forward-only, reviewed). No dashboard edits.
 
 ## Modeling

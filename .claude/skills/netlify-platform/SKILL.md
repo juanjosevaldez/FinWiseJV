@@ -17,7 +17,7 @@ Sources: `docs/06-technical-architecture.md` §3, §8–9, `docs/13-cost-analysi
 ## Rules
 - Site on `https://[site-name].netlify.app`. No custom domain, no paid add-ons, no auto-recharge, no credit packs.
 - **Production deploys only from `main` after a PO merge**, as a weekly release train (≤ 4/month + 1 security hotfix). Review on Deploy Previews.
-- Agents never run `netlify deploy`, `netlify env`, `netlify link` (blocked by the bash guard) and never hold a Netlify token.
+- Agents never run `netlify deploy`, `netlify env`, `netlify link`, `netlify sites`, `netlify blobs` (blocked by the bash guard and `.claude/settings.json`) and never hold a Netlify token. Run the local CLI by name (`netlify dev`) or via a reviewed `npm run` script, never `npx netlify` (denied).
 - Env vars: names documented in docs/06 §8; values set by the PO; secrets never `VITE_`. Functions check the deploy context so previews never use production-only keys.
 - Functions: small, typed, Zod-validated input, timeouts, rate limits, structured logs without personal data, `Cache-Control`/`Netlify-CDN-Cache-Control` where public.
 - Blobs: small public snapshots with TTL only.

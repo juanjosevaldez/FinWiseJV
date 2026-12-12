@@ -159,7 +159,7 @@ With a single human owner, the default line already covers everything. The expli
 
 ### 4d. `.claude/settings.json` (P8)
 
-Project-level Claude Code permission rules that apply to every agent working in this repository. The syntax was ✅ verified against code.claude.com/docs/en/permissions on 2026-12-11: rules are evaluated **deny → ask → allow**, `Bash(cmd *)` matches a command prefix, and `Read`/`Edit` rules use gitignore-style paths, where `/path` is relative to the project root.
+Project-level Claude Code permission rules that apply to every agent working in this repository. **Source of truth: the file in PR #1** (updated 2026-12-12 to close gaps found while reconciling it with the agent team); the copy below mirrors it. The syntax was ✅ verified against code.claude.com/docs/en/permissions on 2026-12-11: rules are evaluated **deny → ask → allow**, `Bash(cmd *)` matches a command prefix, and `Read`/`Edit` rules use gitignore-style paths, where `/path` is relative to the project root.
 
 ```json
 {
@@ -171,9 +171,13 @@ Project-level Claude Code permission rules that apply to every agent working in 
       "Read(./**/.env.*)",
       "Read(./**/*.pem)",
       "Read(./**/*.key)",
+      "Read(./**/*.p12)",
+      "Read(./**/*.pfx)",
       "Edit(/.claude/settings.json)",
       "Edit(/.github/CODEOWNERS)",
       "Edit(/SECURITY.md)",
+      "Edit(/.claude/settings.local.json)",
+      "Edit(/.claude/hooks/**)",
       "Bash(git push * main)",
       "Bash(git push * HEAD:main)",
       "Bash(git push --force *)",
@@ -190,7 +194,46 @@ Project-level Claude Code permission rules that apply to every agent working in 
       "Bash(gh repo edit *)",
       "Bash(gh repo delete *)",
       "Bash(gh api * rulesets*)",
-      "Bash(gh api * protection*)"
+      "Bash(gh api * protection*)",
+      "Bash(git push *:main)",
+      "Bash(git push *refs/heads/main)",
+      "Bash(git push * +main)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f)",
+      "Bash(git push * -f *)",
+      "Bash(git push *--mirror*)",
+      "Bash(netlify deploy*)",
+      "Bash(netlify env*)",
+      "Bash(netlify sites*)",
+      "Bash(netlify login*)",
+      "Bash(netlify switch*)",
+      "Bash(netlify init*)",
+      "Bash(netlify api *)",
+      "Bash(netlify blobs*)",
+      "Bash(supabase login*)",
+      "Bash(supabase secrets*)",
+      "Bash(supabase projects*)",
+      "Bash(supabase orgs*)",
+      "Bash(supabase branches*)",
+      "Bash(supabase functions deploy*)",
+      "Bash(supabase * --linked*)",
+      "Bash(supabase * --db-url*)",
+      "Bash(supabase * --project-ref*)",
+      "Bash(gh pr merge*)",
+      "Bash(gh repo create*)",
+      "Bash(gh repo rename*)",
+      "Bash(gh repo archive*)",
+      "Bash(gh release*)",
+      "Bash(gh ruleset*)",
+      "Bash(gh auth token*)",
+      "Bash(npm publish*)",
+      "Bash(pnpm publish*)",
+      "Bash(yarn publish*)",
+      "Bash(printenv*)",
+      "Agent(general-purpose)",
+      "Agent(claude)",
+      "Agent(statusline-setup)",
+      "Agent(agent-console-engineer)"
     ]
   }
 }
@@ -200,6 +243,9 @@ Important limits (✅ from the same docs page):
 - Deny rules are a **speed bump, not the security boundary.** The docs show that `Bash(git push *)` does not match variants such as `git -C . push origin main` or a command run inside `sh -c`. **The real controls are the GitHub ruleset (P1), credentials that agents don't have (P10) and CI.**
 - Deny rules on `.github/workflows/**`, `netlify.toml`, `supabase/migrations/**` and the admin paths are **not** included yet. Whether agents may author those files is open decision **I3** in the roster. Add `Edit(...)` denies there if you choose "human-authored only".
 - Because Edit to `.claude/settings.json` is denied, you change this file yourself (or approve an exception).
+- `Agent(general-purpose)`, `Agent(claude)` and `Agent(statusline-setup)` are denied because those built-in agents run without the team's guard hooks; `Agent(agent-console-engineer)` is denied while Cortex is dormant. Remove a line only by your own decision.
+- `npx supabase *` and `npx netlify *` are denied. Agents run the local CLIs by name (`supabase start`, `netlify dev`) after you install them, or through reviewed `npm run` scripts.
+- ✅ Observed 2026-12-12: these rules take effect in a running Claude Code session as soon as a branch containing the file is checked out.
 
 ## Step 5 — Decide the approval model (P2)
 
@@ -218,7 +264,26 @@ GitHub does not let the author of a pull request approve it. With a single human
 | Needs | A GitHub App installed only on this repo (Contents R/W, Pull requests R/W, Metadata R, Checks R, Commit statuses R; **no** Workflows, Administration, Secrets) — as planned in [09 §5 Option B](09-agent-console.md) | Nothing extra |
 | Risk | Low | The process relies on you not merging un-reviewed PRs, and on CI |
 
-You can start with **B** and move to **A** when the GitHub App is created (Phase 4 at the latest, before the Agent Console opens PRs).
+**Decision (2026-12-12): Option B.** PO decision D7 rules out a GitHub App (a fine-grained personal access token is used only when necessary), and PRs opened from Claude Code sessions are authored by your account, so you cannot approve them. Option A stays documented for reference only.
+
+### What GitHub Free offers this repository
+
+✅ Verified 2026-12-12 against docs.github.com and the repository's own settings API. The repository is **public**, owned by a personal account on **GitHub Free**. Nothing below needs a paid plan; do not upgrade.
+
+| Protection | Available on Free (public repo)? | Current state | Use it / free alternative |
+|---|---|---|---|
+| Branch rulesets (PR required, block force push, restrict deletion, linear history, required checks) | ✅ Yes | ❌ No ruleset; `main` unprotected | **Use it** (Step 6) |
+| Classic branch protection rules | ✅ Yes | Not set | Not needed; rulesets replace them |
+| Required approving reviews | ✅ Yes | — | Set **0**: you author the PRs and can't approve your own. **Alternative:** your manual review and merge is the approval (Option B) |
+| Require review from Code Owners | ✅ Yes, but it needs an approval | — | **Off** (needs an approver other than the author). **Alternative:** CODEOWNERS still auto-requests your review; you review every PR before merging |
+| CODEOWNERS file | ✅ Yes | In PR #1 | Use it |
+| Push rulesets (block paths, extensions, file sizes on every push) | ❌ No: GitHub Team, private/internal repositories only | — | **Alternative:** CODEOWNERS + your review + the CI `protected-paths` check (Step 8) + the Claude Code deny rules |
+| Secret scanning and push protection | ✅ Yes | ✅ Enabled | Keep |
+| Non-provider patterns, validity checks | ✅ Free for public repositories (🧭 per docs at research time) | Disabled | Optional (Step 2) |
+| Dependabot alerts and security updates | ✅ Yes | Security updates disabled; alerts ❓ (not readable from this session) | Enable (Step 2) |
+| Private vulnerability reporting | ✅ Yes (public repositories) | ❌ **Disabled**, but `SECURITY.md` (PR #1) tells reporters to use it | **Enable before merging PR #1** (Step 2) |
+| Code scanning (CodeQL default setup) | ✅ Free for public repositories | Not configured | Enable with the scaffold (Step 8) |
+| GitHub Actions minutes | ✅ Free for public repositories on standard runners | — | Keep workflows on standard runners |
 
 ## Step 6 — Protect `main` with a ruleset (P1)
 
@@ -232,7 +297,7 @@ You can start with **B** and move to **A** when the GitHub App is created (Phase
 - [ ] **Block force pushes** ✅
 - [ ] **Require linear history** ✅ (optional; pairs with squash merging)
 - [ ] **Require a pull request before merging** ✅
-  - Required approvals: **1** (Option A) or **0** (Option B)
+  - Required approvals: **0** (Option B, decided 2026-12-12)
   - **Dismiss stale pull request approvals when new commits are pushed** ✅
   - **Require review from Code Owners** ✅ (Option A only)
   - **Require approval of the most recent reviewable push** ✅ (Option A only)

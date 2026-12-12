@@ -40,6 +40,7 @@ Nothing in these documents is legal, tax or investment advice. Regulatory sectio
 | — | [**Zero-cost policy**](zero-cost-policy.md) | **Official, binding policy:** $0 budget, rules Z1–Z16, approved free stack, register of every external service (free-tier limits, hidden costs, free alternatives, status), usage budgets, fallbacks, feature flags, token economy, approval process |
 | — | [Security prerequisites guide](security-prerequisites-guide.md) | Step-by-step instructions for the product owner to complete P1–P12 (rulesets, CODEOWNERS, Dependabot, Actions settings, Claude Code deny rules, 2FA, spend limits) |
 | — | [`CLAUDE.md`](../CLAUDE.md) · [`.claude/agents/`](../.claude/agents) · [`.claude/skills/`](../.claude/skills) | Project instructions for every agent; the 15 subagent definitions; the 17 shared skills ([roster §12](expert-roster.md)) |
+| — | [Execution modes](agents/execution-modes.md) | How to run Atlas and the team so permissions and guards apply; limits in other environments; the real security controls |
 | — | [Expert roster](expert-roster.md) | The 15-agent team (Atlas … Launch): profiles, skills matrix, file ownership, collaboration, escalation, phase activation, governance, repository security prerequisites, inconsistencies with doc 09 |
 
 > **Team definition (2026-12-11):** [expert-roster.md](expert-roster.md) expands the eight agents proposed in [09 §3](09-agent-console.md) into a 15-agent team. It does **not** overwrite doc 09. Its §10 lists the inconsistencies (I1–I16; I11 and I14–I16 resolved by the zero-cost policy) that need product-owner decisions before doc 09, doc 11 and the Phase 0 roadmap are updated. Its §2 lists security prerequisites (P1–P12) that must be completed before agents write code.
@@ -67,7 +68,7 @@ See each document's "Unresolved decisions" section. The most important ones:
 - Which stock-quote source, if any, to use in Phase 2 ([04](04-api-research.md)).
 - What happens if demand passes the free capacity (~2,000 MAU or 400 MB of synced data): waitlist, free alternative host, or a policy amendment ([13](13-cost-analysis.md)).
 - Zero-cost open items: site name, OAuth-only vs free SMTP, Supabase inactivity pause, legal-review risk ([zero-cost-policy §12](zero-cost-policy.md)).
-- Agent-team decisions still open in §10 (I3, I4, I8, I10, I13, I18, I19) and repository prerequisites P1–P12 ([expert-roster.md](expert-roster.md) §10 and §2).
+- Agent-team decisions still open in §10 (I3, I4, I8, I13, I23) and repository prerequisites P1–P12 ([expert-roster.md](expert-roster.md) §10 and §2).
 
 ## Primary sources consulted
 
