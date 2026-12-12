@@ -97,7 +97,9 @@ export function answer(question: string, data: AppData, currentMonth: string): A
       const s = debtPlan(data.debts, budget, 'snowball');
       const total = data.debts.reduce((x, d) => x + d.balanceCents, 0);
       if (a.kind !== 'plan' || s.kind !== 'plan') return { intent, text: `You owe ${fmt(total)} in total.`, link: { label: 'Open debt planner', route: '/tools/debt' } };
-      return { intent, text: `You owe ${fmt(total)} across ${data.debts.length} debts. Paying ${fmt(budget)} a month (minimums + $100): avalanche finishes in ${a.months} months with ${fmt(a.totalInterestCents)} interest; snowball takes ${s.months} months with ${fmt(s.totalInterestCents)}. Avalanche saves more; snowball gives quicker wins — pick the one you'll stick with.`, link: { label: 'Open debt planner', route: '/tools/debt' } };
+      const diff = s.totalInterestCents - a.totalInterestCents;
+      const compare = diff > 0 ? `Avalanche saves about ${fmt(diff)} in interest; snowball gives quicker wins.` : 'Both strategies cost the same here.';
+      return { intent, text: `You owe ${fmt(total)} across ${data.debts.length} debts. Paying ${fmt(budget)} a month (minimums + ${fmt(10000)}): avalanche finishes in ${a.months} months with ${fmt(a.totalInterestCents)} interest; snowball takes ${s.months} months with ${fmt(s.totalInterestCents)}. ${compare} Pick the one you'll stick with.`, link: { label: 'Open debt planner', route: '/tools/debt' } };
     }
     case 'goal': {
       if (!data.goals.length) return { intent, text: 'You have no goals yet. Create one on the Goals tab!', link: { label: 'Open goals', route: '/goals' } };

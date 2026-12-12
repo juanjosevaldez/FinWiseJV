@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cardPayoff, futureValue, loanPayment, loanSchedule, monthsToGoal, requiredContribution, aprToApy, emergencyFund } from './calculators';
+import { inflationAdjustedValue, monthlyInterest, cardPayoff, futureValue, loanPayment, loanSchedule, monthsToGoal, requiredContribution, aprToApy, emergencyFund } from './calculators';
 import { debtPlan, type DebtInput } from './debtPlan';
 import { healthScore } from './healthScore';
 import { type Cents, parseMoneyInput, formatMoney } from './money';
@@ -19,7 +19,7 @@ describe('loan payment §4.2', () => {
     expect(r.schedule).toHaveLength(60);
     expect(r.schedule.at(-1)!.balanceCents).toBe(0);
     expect(r.schedule.reduce((s, x) => s + x.principalCents, 0)).toBe(c(20000));
-    expect(Math.abs(r.totalInterestCents - 319936)).toBeLessThanOrEqual(30);
+    expect(r.totalInterestCents).toBe(319935); // per-period rounding; independently confirmed in finance review
   });
 });
 
@@ -99,6 +99,10 @@ describe('health score §3', () => {
   it('no complete month → insufficient', () => {
     expect(healthScore({ netIncomeCents: c(4000), expensesCents: c(3000) }).kind).toBe('insufficient');
   });
+  it('cash-flow stability always divides by 3 (§3.1), even with fewer months', () => {
+    const r = healthScore({ netIncomeCents: c(4000), expensesCents: c(3000), grossIncomeCents: c(5000), debtPaymentsCents: 0 as Cents, liquidSavingsCents: c(1000), essentialExpensesCents: c(2000), positiveMonths: 1, monthsObserved: 1 });
+    expect(r.kind === 'score' && r.components.find((x) => x.id === 'cashFlow')!.points).toBeCloseTo(10 / 3, 5);
+  });
   it('re-normalizes when budget data is missing (partial)', () => {
     const r = healthScore({ netIncomeCents: c(4000), expensesCents: c(3200), grossIncomeCents: c(5000), debtPaymentsCents: 0 as Cents, liquidSavingsCents: c(6000), essentialExpensesCents: c(2000), positiveMonths: 3, monthsObserved: 3 });
     expect(r.kind === 'score' && r.partial && r.available).toBe(4);
@@ -133,7 +137,15 @@ describe('debt plan §4.6', () => {
   });
 });
 
+describe('inflation §2.7', () => {
+  it('deflates a nominal value even when inflation exceeds the return', () => {
+    expect(inflationAdjustedValue(c(10000), 0.025, 10)).toBe(781198);
+    expect(inflationAdjustedValue(c(10000), 0, 10)).toBe(c(10000));
+  });
+});
+
 describe('helpers', () => {
+  it('monthly interest at 22% APR on 5,000 → 91.67', () => expect(monthlyInterest(c(5000), 0.22)).toBe(9167));
   it('APR 12% monthly → APY ≈ 12.68%', () => expect(aprToApy(0.12)).toBeCloseTo(0.126825, 5));
   it('parses money input to cents', () => {
     expect(parseMoneyInput('1,234.56')).toBe(123456);

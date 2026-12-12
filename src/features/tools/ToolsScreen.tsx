@@ -5,7 +5,7 @@ import { href } from '../../app/router';
 import { Card, Disclaimer, PageHeader, Segmented } from '../../components/ui';
 import { ChartFigure } from '../../components/ChartFigure';
 import { GrowthChart, TwoLineChart } from '../../components/lazyCharts';
-import { cardPayoff, emergencyFund, futureValue, growthSeries, loanSchedule, monthsToGoal, realRate, requiredContribution } from '../../lib/finance/calculators';
+import { cardPayoff, emergencyFund, growthSeries, inflationAdjustedValue, loanSchedule, monthsToGoal, requiredContribution } from '../../lib/finance/calculators';
 import { debtPlan, type Strategy } from '../../lib/finance/debtPlan';
 import { addMonthsLabel } from '../../lib/data/dates';
 import { overview } from '../../lib/finance/metrics';
@@ -126,7 +126,7 @@ function GrowthCalc() {
   const ok = PV !== null && C !== null && R !== null && Y !== null && Number.isInteger(Y);
   const series = useMemo(() => (ok ? growthSeries({ presentValueCents: toC(PV!), annualRate: R! / 100, periodsPerYear: 12, contributionCents: toC(C!) }, Y!) : []), [ok, PV, C, R, Y]);
   const last = series.at(-1);
-  const real = ok && I !== null ? futureValue({ presentValueCents: toC(PV!), annualRate: Math.max(0, realRate(R! / 100, I / 100)), periodsPerYear: 12, years: Y!, contributionCents: toC(C!) }) : null;
+  const real = last && I !== null ? inflationAdjustedValue(last.valueCents, I / 100, Y!) : null;
   return (
     <Card>
       <div className="grid gap-x-3 sm:grid-cols-3">
@@ -263,7 +263,7 @@ function DebtPlanner() {
             <div>
               <span className="label">Strategy</span>
               <Segmented label="Strategy" value={strategy} onChange={setStrategy} options={[{ value: 'avalanche', label: 'Avalanche' }, { value: 'snowball', label: 'Snowball' }]} />
-              <p className="caption mt-1">{strategy === 'avalanche' ? 'Highest APR first — saves the most interest.' : 'Smallest balance first — quick wins keep you motivated.'}</p>
+              <p className="caption mt-1">{strategy === 'avalanche' ? 'Highest APR first — usually saves the most interest.' : 'Smallest balance first — quick wins keep you motivated.'}</p>
             </div>
           </div>
           {chosen.kind === 'plan' ? (
@@ -273,7 +273,7 @@ function DebtPlanner() {
                 <p className="muted mt-4 text-[15px]">
                   {snow.totalInterestCents - aval.totalInterestCents > 0
                     ? `Avalanche saves about ${formatMoney((snow.totalInterestCents - aval.totalInterestCents) as Cents)} in interest. Snowball pays off its first debt in month ${snow.payoff[0]?.month}. Both work — choose the one you'll stick with.`
-                    : 'Both strategies give the same result for these debts — your smallest debt also has the highest APR.'}
+                    : 'Both strategies give the same result for these debts.'}
                 </p>
               )}
               <ol className="mt-4 space-y-2">

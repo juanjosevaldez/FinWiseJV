@@ -1,7 +1,7 @@
 import { ChevronRight, Clock, CheckCircle2 } from 'lucide-react';
 import { href } from '../../app/router';
 import { Card, Disclaimer, PageHeader } from '../../components/ui';
-import { LESSONS, lessonById } from '../../lib/education/lessons';
+import { LESSONS, LESSONS_REVIEWED, lessonById } from '../../lib/education/lessons';
 
 export default function LearnScreen({ path }: { path: string }) {
   const id = path.split('/')[2];
@@ -31,6 +31,7 @@ export default function LearnScreen({ path }: { path: string }) {
         <section className="mt-6">
           <h2 className="caption mb-1 font-semibold uppercase tracking-wide">Sources</h2>
           <ul className="caption list-disc space-y-0.5 pl-5">{lesson.sources.map((s) => <li key={s}>{s}</li>)}</ul>
+          <p className="caption mt-2">Last reviewed {LESSONS_REVIEWED}.</p>
         </section>
         <a href={href(`/learn/${next.id}`)} className="card mt-6 flex items-center gap-4 p-4 transition-shadow hover:shadow-lg">
           <span className="text-2xl" aria-hidden>{next.emoji}</span>

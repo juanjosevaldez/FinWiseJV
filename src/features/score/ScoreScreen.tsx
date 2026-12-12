@@ -12,7 +12,7 @@ function metricText(c: ScoreComponent): string {
   if (c.metric === null) return 'Not enough data';
   switch (c.id) {
     case 'savingsRate': return `${formatPercent(c.metric)} of take-home pay saved · full points at 20%`;
-    case 'debtBurden': return `${formatPercent(c.metric)} of gross income goes to debt payments · full points at 15% or less`;
+    case 'debtBurden': return `${formatPercent(c.metric)} of ${c.note ? 'take-home' : 'gross'} income goes to debt payments · full points at 15% or less`;
     case 'emergency': return `${c.metric.toFixed(1)} months of essentials covered · full points at 6 months`;
     case 'budget': return `${formatPercent(c.metric, 'en-US', 0)} of budget categories within limit last month`;
     case 'cashFlow': return `Positive cash flow in ${Math.round(c.metric * 3)} of the last 3 months`;

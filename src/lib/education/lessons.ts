@@ -14,6 +14,9 @@ export interface Lesson {
   sources: string[];
 }
 
+/** Content last reviewed (docs/11 §7 asks for a review date on every lesson). */
+export const LESSONS_REVIEWED = '2026-12-12';
+
 export const LESSONS: Lesson[] = [
   {
     id: 'budgeting', emoji: '🧮', title: 'Budgeting basics', minutes: 4,
@@ -48,7 +51,7 @@ export const LESSONS: Lesson[] = [
       { heading: 'APY — annual percentage yield', body: ['APY shows how much a savings account earns in a year once compounding is included. Because interest earns interest, APY is a bit higher than the simple rate. For example, 12% compounded monthly equals about 12.68% APY.'] },
       { heading: 'Credit cards', body: ['Many credit cards charge 20% APR or more. Paying only the minimum can take years and cost a lot of interest — try the credit card calculator to see the difference a bigger payment makes.'] },
     ],
-    takeaways: ['Compare loans by APR; compare savings by APY.', 'High-APR debt is expensive — prioritize it.', 'Compounding works for you when saving and against you when borrowing.'],
+    takeaways: ['Compare loans by APR; compare savings by APY.', 'High-APR debt is the most expensive kind to carry.', 'Compounding works for you when saving and against you when borrowing.'],
     tool: { label: 'Credit card calculator', route: '/tools/card' },
     sources: ['CFPB — What is APR?', 'Truth in Lending Act / Regulation Z (12 CFR 1026)'],
   },
@@ -61,7 +64,7 @@ export const LESSONS: Lesson[] = [
       { heading: 'Snowball', body: ['Target the smallest balance first. You pay off a debt sooner, and that quick win can keep you motivated.'] },
       { heading: 'Roll it over', body: ['When one debt is paid off, add its payment to the next target. Your total monthly payment stays the same, but more of it attacks the balance.'] },
     ],
-    takeaways: ['Pay all minimums, then focus extra money on one debt.', 'Avalanche saves the most; snowball gives faster wins.', 'If you are struggling, nonprofit credit counseling can help.'],
+    takeaways: ['Pay all minimums, then focus extra money on one debt.', 'Avalanche usually saves the most interest; snowball gives faster wins.', 'If you are struggling, nonprofit credit counseling can help.'],
     tool: { label: 'Debt payoff planner', route: '/tools/debt' },
     sources: ['CFPB — debt repayment resources', 'FTC — choosing a credit counselor'],
   },

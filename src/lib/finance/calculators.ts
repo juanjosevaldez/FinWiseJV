@@ -160,6 +160,17 @@ export function growthSeries(input: Omit<FutureValueInput, 'years'>, years: numb
   return out;
 }
 
+/** Deflate a nominal future value to today's dollars: FV / (1 + inflation)^years. docs/03 §2.7, §4.1 */
+export function inflationAdjustedValue(nominalCents: Cents, inflation: number, years: number): Cents {
+  assertRate(inflation, 'inflation');
+  return roundCents(new Decimal(nominalCents).dividedBy(new Decimal(1).plus(inflation).pow(years)));
+}
+
+/** Monthly interest on a balance at a nominal APR, rounded to cents. docs/03 §4.3 */
+export function monthlyInterest(balanceCents: Cents, apr: number): Cents {
+  return roundCents(new Decimal(apr).dividedBy(12).times(balanceCents));
+}
+
 /** Inflation-adjusted rate. docs/03 §2.7 */
 export function realRate(nominal: number, inflation: number): number {
   return new Decimal(1).plus(nominal).dividedBy(new Decimal(1).plus(inflation)).minus(1).toNumber();

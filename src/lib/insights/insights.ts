@@ -4,6 +4,7 @@ import { monthKey, monthLabel } from '../data/dates';
 import { budgetLines, completeMonths, monthSummary, overview } from '../finance/metrics';
 import { debtPlan } from '../finance/debtPlan';
 import { formatMoney, formatPercent, type Cents } from '../finance/money';
+import { monthlyInterest } from '../finance/calculators';
 
 export type Severity = 'alert' | 'warning' | 'tip' | 'positive';
 export interface Insight {
@@ -110,9 +111,9 @@ export function buildInsights(data: AppData, currentMonth: string, limit = 10): 
   // High-APR debt (≥ 20%)
   const high = data.debts.filter((d) => d.apr >= 0.2 && d.balanceCents > 0).sort((a, b) => b.apr - a.apr)[0];
   if (high) {
-    const monthlyInterest = Math.round((high.balanceCents * high.apr) / 12);
+    const interest = monthlyInterest(high.balanceCents, high.apr);
     out.push({ id: `high-apr-${high.id}`, severity: 'warning', title: `${high.name} charges ${formatPercent(high.apr)} APR`,
-      body: `That costs about ${fmt(monthlyInterest)} in interest each month. Paying high-APR debt first (the avalanche method) saves the most.`,
+      body: `That costs about ${fmt(interest)} in interest each month. Paying high-APR debt first (the avalanche method) usually saves the most interest.`,
       action: { label: 'Plan debt payoff', route: '/tools/debt' } });
   }
 
@@ -122,7 +123,7 @@ export function buildInsights(data: AppData, currentMonth: string, limit = 10): 
     const a = debtPlan(data.debts, budget, 'avalanche');
     const s = debtPlan(data.debts, budget, 'snowball');
     if (a.kind === 'plan' && s.kind === 'plan' && s.totalInterestCents - a.totalInterestCents > 0) {
-      out.push({ id: 'debt-extra-100', severity: 'tip', title: 'An extra $100 a month speeds up debt freedom',
+      out.push({ id: 'debt-extra-100', severity: 'tip', title: `An extra ${fmt(10000)} a month speeds up debt freedom`,
         body: `With ${fmt(budget)} a month, you'd be debt-free in ${a.months} months using avalanche, saving ${fmt(s.totalInterestCents - a.totalInterestCents)} in interest versus snowball.`,
         action: { label: 'Compare plans', route: '/tools/debt' } });
     }
@@ -140,7 +141,7 @@ export function buildInsights(data: AppData, currentMonth: string, limit = 10): 
   // Positive reinforcement
   if (ov.avgSavingsRate !== null && ov.avgSavingsRate >= 0.1) {
     out.push({ id: 'savings-rate', severity: 'positive', title: `You save ${formatPercent(ov.avgSavingsRate)} of your take-home pay`,
-      body: ov.avgSavingsRate >= 0.2 ? 'That meets the common 20% guideline. Nice work!' : `You're on your way to the common 20% guideline — ${formatPercent(0.2 - ov.avgSavingsRate)} to go.`,
+      body: ov.avgSavingsRate >= 0.2 ? 'That meets the common 20% guideline. Nice work!' : `You're on your way to the common 20% guideline — ${((0.2 - ov.avgSavingsRate) * 100).toFixed(1)} percentage points to go.`,
       action: { label: 'Learn about budgeting', route: '/learn/budgeting' } });
   }
   const nearGoal = data.goals.find((g) => g.savedCents < g.targetCents && g.savedCents / g.targetCents >= 0.75);

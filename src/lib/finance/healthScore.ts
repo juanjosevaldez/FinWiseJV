@@ -75,7 +75,7 @@ export function healthScore(inp: HealthInputs): HealthScoreResult {
 
   // Cash-flow stability: 10 × positive_months / 3
   if (inp.monthsObserved && inp.monthsObserved > 0) {
-    const frac = clamp((inp.positiveMonths ?? 0) / Math.min(3, inp.monthsObserved), 0, 1);
+    const frac = clamp((inp.positiveMonths ?? 0) / 3, 0, 1); // §3.1: 10 × positive_months / 3
     comps.push({ id: 'cashFlow', label: 'Cash-flow stability', weight: 10, available: true, metric: frac, points: 10 * frac });
   } else comps.push({ id: 'cashFlow', label: 'Cash-flow stability', weight: 10, available: false, metric: null, points: 0 });
 
