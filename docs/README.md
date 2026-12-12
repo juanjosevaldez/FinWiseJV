@@ -68,7 +68,7 @@ See each document's "Unresolved decisions" section. The most important ones:
 - Which stock-quote source, if any, to use in Phase 2 ([04](04-api-research.md)).
 - What happens if demand passes the free capacity (~2,000 MAU or 400 MB of synced data): waitlist, free alternative host, or a policy amendment ([13](13-cost-analysis.md)).
 - Zero-cost open items: site name, OAuth-only vs free SMTP, Supabase inactivity pause, legal-review risk ([zero-cost-policy §12](zero-cost-policy.md)).
-- Agent-team decisions still open in §10 (I3, I4, I8, I13, I23, I24) and repository prerequisites P1–P12 ([expert-roster.md](expert-roster.md) §10 and §2).
+- Agent-team decisions still open in §10 (I3, I4, I8, I13, I24) and repository prerequisites P1–P12 ([expert-roster.md](expert-roster.md) §10 and §2).
 
 ## Primary sources consulted
 
