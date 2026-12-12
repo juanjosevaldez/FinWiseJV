@@ -128,30 +128,30 @@ Each entry: model reason · personality in practice · core expertise · knowled
 
 🧭 Convention: each agent gets a curated reference folder at `docs/knowledge/<agent-name>/` (short notes, verified sources with dates, checklists). Agents read it on demand; nothing is preloaded, so it costs no tokens until needed.
 
-**Status 2026-12-12:** 10 starter folders created for the agents needed in Phase 0/1 (🟡 starter = a README with purpose, sources and gaps to fill; no verified notes yet). 5 are not created because they aren't needed yet (❌). Until a folder has notes, agents rely on their preloaded skills and the docs listed below. Index: [knowledge/README.md](knowledge/README.md).
+**Status 2026-12-12:** 10 folders exist for the agents needed in Phase 0/1, each with first notes (🟢 = MVP-focused summary, facts verified with source and date, remaining gaps as ❓ checklists). 5 are not created because they aren't needed yet (❌). Until a folder has notes, agents rely on their preloaded skills and the docs listed below. Index: [knowledge/README.md](knowledge/README.md).
 
 | Agent | Folder | Status | Essential for Phase 0/1 MVP? | Existing material it can use today |
 |---|---|---|---|---|
-| Atlas | [`docs/knowledge/orchestrator/`](knowledge/orchestrator/README.md) | 🟡 starter | Yes | roster §4, §7, §8; doc 14; skill `orchestration` |
+| Atlas | [`docs/knowledge/orchestrator/`](knowledge/orchestrator/README.md) | 🟢 first notes | Yes | roster §4, §7, §8; doc 14; skill `orchestration` |
 | Forge | `docs/knowledge/meta-agent/` | ❌ missing | No | docs/agents/execution-modes.md; skill `agent-design` |
-| Blueprint | [`docs/knowledge/software-architect/`](knowledge/software-architect/README.md) | 🟡 starter | Yes | doc 06; skill `architecture-adr` (`docs/adr/` not created yet) |
-| Keynes | [`docs/knowledge/financial-analyst/`](knowledge/financial-analyst/README.md) | 🟡 starter | Yes | doc 03; skill `finance-math` |
+| Blueprint | [`docs/knowledge/software-architect/`](knowledge/software-architect/README.md) | 🟢 first notes | Yes | doc 06; skill `architecture-adr` (`docs/adr/` not created yet) |
+| Keynes | [`docs/knowledge/financial-analyst/`](knowledge/financial-analyst/README.md) | 🟢 first notes | Yes | doc 03; skill `finance-math` |
 | Nexus | `docs/knowledge/financial-api-integrator/` | ❌ missing | No (Phase 2) | doc 04; skill `economic-data-apis` |
-| Pulse | [`docs/knowledge/mobile-pwa-expert/`](knowledge/mobile-pwa-expert/README.md) | 🟡 starter | Yes (installable PWA) | doc 05; skill `pwa-offline-mobile` |
-| Pixel | [`docs/knowledge/frontend-engineer/`](knowledge/frontend-engineer/README.md) | 🟡 starter | Yes | docs 06, 11; skill `frontend-conventions` |
+| Pulse | [`docs/knowledge/mobile-pwa-expert/`](knowledge/mobile-pwa-expert/README.md) | 🟢 first notes | Yes (installable PWA) | doc 05; skill `pwa-offline-mobile` |
+| Pixel | [`docs/knowledge/frontend-engineer/`](knowledge/frontend-engineer/README.md) | 🟢 first notes | Yes | docs 06, 11; skill `frontend-conventions` |
 | Vault | `docs/knowledge/backend-database-engineer/` | ❌ missing | No (Phase 1.5) | doc 07; docs/ops/supabase-backup-recovery.md; skill `supabase-data` |
-| Sentinel | [`docs/knowledge/security-compliance/`](knowledge/security-compliance/README.md) | 🟡 starter | Yes (reviews) | doc 10; docs/security-prerequisites-guide.md; docs/legal/; skill `security-privacy` |
+| Sentinel | [`docs/knowledge/security-compliance/`](knowledge/security-compliance/README.md) | 🟢 first notes | Yes (reviews) | doc 10; docs/security-prerequisites-guide.md; docs/legal/; skill `security-privacy` |
 | Cortex | `docs/knowledge/agent-console-engineer/` | ❌ missing | No (dormant) | doc 09 |
-| Sable | [`docs/knowledge/ui-designer-apple-liquid-glass/`](knowledge/ui-designer-apple-liquid-glass/README.md) | 🟡 starter | Yes | doc 11; skill `apple-design-system` (`docs/design/` not created yet) |
-| Wren | [`docs/knowledge/ux-designer-apple-hig/`](knowledge/ux-designer-apple-hig/README.md) | 🟡 starter | Yes | docs 11, 12; skill `ux-accessibility`, `copy-i18n-education` (`docs/ux/` not created yet) |
+| Sable | [`docs/knowledge/ui-designer-apple-liquid-glass/`](knowledge/ui-designer-apple-liquid-glass/README.md) | 🟢 first notes | Yes | doc 11; skill `apple-design-system` (`docs/design/` not created yet) |
+| Wren | [`docs/knowledge/ux-designer-apple-hig/`](knowledge/ux-designer-apple-hig/README.md) | 🟢 first notes | Yes | docs 11, 12; skill `ux-accessibility`, `copy-i18n-education` (`docs/ux/` not created yet) |
 | Insight | `docs/knowledge/ai-data-analytics/` | ❌ missing | Partly (Phase 1 rules) | doc 08; skill `insights-analytics` |
-| Verity | [`docs/knowledge/qa-engineer/`](knowledge/qa-engineer/README.md) | 🟡 starter | Yes | doc 12; skill `testing-qa` |
-| Launch | [`docs/knowledge/netlify-engineer/`](knowledge/netlify-engineer/README.md) | 🟡 starter | Yes (Netlify, CI) | doc 13; docs/zero-cost-policy.md; skill `netlify-platform`, `zero-cost-guard` |
+| Verity | [`docs/knowledge/qa-engineer/`](knowledge/qa-engineer/README.md) | 🟢 first notes | Yes | doc 12; skill `testing-qa` |
+| Launch | [`docs/knowledge/netlify-engineer/`](knowledge/netlify-engineer/README.md) | 🟢 first notes | Yes (Netlify, CI) | doc 13; docs/zero-cost-policy.md; skill `netlify-platform`, `zero-cost-guard` |
 
 ✅ **Write access (PO decision 2026-12-12):** the PO creates and edits the knowledge folders in a plain session (no `agent_type`), so no guard, path list or `team-paths.conf` changes. Agents only read them. Agents may draft proposed knowledge content in their task reports; the PO decides what goes in.
 
 ## 5. Change log
 
 - 2026-12-12 — Created. Atlas → Opus 5.5 (medium); Vault → Sonnet 5.5 (medium); persona traits, "How you work" and "Knowledge" sections added to all 15 agents; shared "Professional behavior" added to `CLAUDE.md`; stale table removed from roster §3.3. Permissions, tools, paths, hooks, skills and decisions D1–D19 unchanged.
-- 2026-12-12 — 10 starter knowledge folders created (Phase 0/1 agents).
+- 2026-12-12 — 10 knowledge folders created and given first notes (Phase 0/1 agents).
 - 2026-12-12 — PO decision: knowledge folders are created and maintained by the PO in a plain session; agents read only.
