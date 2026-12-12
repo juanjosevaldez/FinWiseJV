@@ -259,13 +259,15 @@ Rules: flags default to the free behavior; a missing variable means "off"; tests
 
 ## 12. Open decisions
 
-- ❓ Site name for `<site-name>.netlify.app` (PO).
-- ❓ Whether a free-tier SMTP provider is worth adding for account emails, or OAuth-only accounts suffice (PO; §9 if added).
-- ❓ Whether a keep-alive for the Supabase inactivity pause is acceptable under Supabase's terms (Sentinel to read the terms first). Until then, accept pauses; the app is local-first.
-- ❓ Legal-review risk acceptance and any free review option (PO).
+- ✔ Site name: `finwisejv.netlify.app`, subject to availability (D10).
+- ✔ Account emails: no SMTP and no paid email service; Google OAuth plus a no-registration demo mode (D11).
+- ✔ Supabase inactivity pause: accepted; no keep-alive or artificial traffic (D12).
+- ✔ Legal review: prototype first, with draft legal texts and a checklist; broader use deferred (D13). ❓ Whether to use a free review option (e.g. a clinic or pro bono program) or approve a paid review later (PO).
 - ❓ CoinGecko Demo terms for a free public app (Nexus + Sentinel). Low priority: crypto is not part of the MVP (D3).
 
 ## 13. Product owner decisions (2026-12-12)
+
+D1–D9 were recorded first; D10–D14 were added later the same day.
 
 Recorded at the PO's request; they confirm and extend this policy.
 
@@ -280,3 +282,8 @@ Recorded at the PO's request; they confirm and extend this policy.
 | D7 | A **fine-grained personal access token**, only when necessary, **restricted to this repository**. | No token now. When a feature needs one, the PO creates it with minimum permissions and an expiry and stores it only as a Netlify secret. A GitHub App is not planned. |
 | D8 | Approved changes may be committed to `main` **if repository permissions and branch protection allow it**. | Under governance G9 the approved route is still a PR merged by the PO; agents never push to `main` (bash guard). |
 | D9 | **Zero additional development and operating costs**; no paid service without explicit PO approval. | Confirms Z1–Z3, Z13. |
+| D10 | Brand **FinWise**; preferred free address **`finwisejv.netlify.app`**, subject to availability. **No custom domain purchase.** | ✅ 2026-12-12: `https://finwisejv.netlify.app` returns Netlify's "Site not found", so the name appears free; confirm when the PO creates the site. Fallback: another free `*.netlify.app` name chosen by the PO. |
+| D11 | **Google OAuth** is the first sign-in method, subject to free-tier verification, plus a **demo mode with no registration**. **No paid email services.** | ✅ Supabase Auth supports Google sign-in (supabase.com docs, 2026-12-12); Supabase Free is $0 ([13](13-cost-analysis.md)). ✅ Google: the 100-user cap and unverified-app warning apply to apps requesting **sensitive or restricted scopes**; brand verification shows the app name and logo (Google Cloud help, 2026-12-12). 🧭 Request only `openid`, `email`, `profile`; never attach a billing account to the Google Cloud project (❓ confirm at setup that none is requested). Email sign-in and SMTP are out of scope. |
+| D12 | Stay on **Supabase Free**; accept inactivity pauses and usage limits. **No artificial traffic** to avoid pauses. Document backup, recovery and reactivation. | Procedures in [ops/supabase-backup-recovery.md](ops/supabase-backup-recovery.md). ✅ Free: no automatic backups; pause after 7 days of low activity; resume from the dashboard within 1 year (supabase.com docs, 2026-12-12). Keep-alive is **rejected**. |
+| D13 | FinWise starts as an **educational personal finance prototype**. Prepare privacy policy, terms of use, financial disclaimers and a legal review checklist. **Defer broader public use involving real customer financial data** until privacy, security and legal requirements are reviewed. | Drafts in [legal/](legal/README.md). Broader use is gated by section B of the [legal review checklist](legal/legal-review-checklist.md). |
+| D14 | The project-wide guard hook is **approved**. Keep all existing security restrictions and the **17 consolidated skills**. | `.claude/hooks/team-guard.sh` registered in `.claude/settings.json` (PR #3); roster I23. |

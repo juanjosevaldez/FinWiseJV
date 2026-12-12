@@ -11,6 +11,8 @@ FinWise is a **personal finance education and self-tracking tool**. It:
 - ❌ does **not** give personalized investment advice about specific securities or manage assets;
 - ❌ is **not** a bank, credit union, broker-dealer, investment adviser or licensed financial planner, and must never present itself as one.
 
+Draft legal texts and the legal review checklist (PO decision D13, 2026-12-12): [legal/](legal/README.md).
+
 Required public statements (🧭): a footer disclaimer ("FinWise provides educational tools and information, not financial, investment, tax or legal advice. FinWise is not a bank or licensed adviser."), a clear "Financial Health Score is not a credit score" notice, and source attributions (FRED notice, CoinGecko attribution).
 
 ## 2. US regulatory considerations (research notes)
@@ -35,7 +37,7 @@ International note: Spanish and Portuguese support may attract EU/Portugal (GDPR
 ## 3. Security controls (aligned with OWASP Top 10 and OWASP ASVS)
 
 ### 3.1 Authentication & sessions
-- Supabase Auth: email + magic link and/or OAuth; password policy if passwords are enabled (length ≥ 12, breached-password check where available ❓ verify the Supabase feature and plan).
+- Supabase Auth: **Google OAuth first** (PO decision D11, 2026-12-12; no email sign-in or SMTP initially); email + magic link and/or other OAuth providers only by later decision; password policy if passwords are enabled (length ≥ 12, breached-password check where available ❓ verify the Supabase feature and plan).
 - **MFA (TOTP) mandatory for admins**; optional for users. Admin actions require `aal2`.
 - Sessions: Supabase JWT access tokens with refresh rotation. 🧭 Short access-token lifetime (default ~1 h) and sign-out on all devices. Shared-device mode: no persistent session and an inactivity timeout (15 min).
 - Account recovery via email; re-authentication for account deletion, data export and email change.

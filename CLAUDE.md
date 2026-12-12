@@ -2,7 +2,7 @@
 
 **FinWise — Your Money, Made Simple.** A free, mobile-first, installable personal finance PWA for ordinary people: budgets, transactions (manual + CSV import), savings goals, debt plans, a transparent financial health score, calculators, financial education (EN/ES/PT) and a rule-based assistant. Stack: React + TypeScript + Vite + Tailwind + Recharts, Netlify Functions, Supabase (optional accounts), Dexie/IndexedDB.
 
-**Current stage:** the expert team and shared skills are configured. **No application code yet** — start building only when the product owner (PO) asks.
+**Current stage:** the expert team and shared skills are configured. **No application code yet** — start building only when the product owner (PO) asks. FinWise launches first as an **educational prototype** at `finwisejv.netlify.app` (no custom domain): demo mode without registration, Google OAuth for optional sync, no paid email; broader use with real customer financial data waits for the legal review checklist (`docs/legal/`).
 
 ## Priorities (in this order when they conflict)
 1. **Financial accuracy** — every number comes from the deterministic, tested engine in `src/lib/finance`.

@@ -26,7 +26,7 @@ Why this mode:
 | Interactive session that delegates to the `orchestrator` subagent | ❌ Type list ignored: Atlas could start **any** available agent type | ✅ Run in the specialists it starts | ✅ Apply | Allowed for single tasks; the deny rules block the unguarded `general-purpose`, `claude` and `statusline-setup` agents and the dormant Cortex |
 | Folder not trusted, or only a parent folder trusted | Enforced if `--agent` is used | ❌ **Not run** (no dialog is offered for a parent-only trust) | ✅ Apply | **Not allowed**: trust the project folder itself first |
 | `claude -p` (headless), the Agent SDK, CI jobs | Enforced if `--agent` is used | ❌ **Not run**: a `-p`/SDK session never shows the trust dialog | ✅ Apply (deny rules); `permissions.allow` rules are ignored | **Not allowed** for agent work |
-| Claude Code on the web / cloud sessions | Enforced if the session starts as Atlas | ❌ Did not fire in the session that added them (2026-12-12, see §4); re-test in a fresh session | ⚠️ **Partly.** Observed 2026-12-12 in a cloud session after checking out PR #1's branch mid-session: the `Agent(...)` denies took effect at once, but the `Bash(...)` denies did **not** block (`printenv HOME` and `git push --force origin <missing-ref>` ran). Cause not verified (mid-session reload or the cloud runtime) | **Not approved for team work** until a fresh cloud session confirms the Bash denies and the guards block; the cloud network policy and GitHub proxy are extra limits |
+| Claude Code on the web / cloud sessions | Enforced if the session starts as Atlas | ✅ Run in a fresh session (2026-12-12); ❌ not in a session started before the hooks existed | ✅ Apply in a fresh session; ⚠️ only partly when `.claude/settings.json` arrives mid-session | **Allowed** when the session **starts** on a branch that already contains `.claude/` (e.g. `main` after PR #1 and #3 merge). Never switch a running session onto a branch with different `.claude/` settings and continue team work there. Run the §5 checklist first. The cloud network policy and GitHub proxy are extra limits |
 | Desktop app / IDE extensions | Same as CLI when started as Atlas | ✅ Run after the folder trust dialog (VS Code shows its own dialog) | ✅ Apply | Allowed, same rules as CLI |
 | Remote Control started in a subfolder | — | ❌ Follows the `-p` column unless that subfolder or its repository is trusted | ✅ Apply | Start from the repository root |
 | Live Agent Console (doc 09) | Not Claude Code | Not applicable | Not applicable | **Postponed** (PO decision D6) |
@@ -64,9 +64,19 @@ The real controls, in order:
 
 The frontmatter hooks stay as a second layer. The command guard also blocks shell access to the PO-controlled files.
 
-**Live check (2026-12-12, inconclusive):** in the cloud session that made this change, a `qa-engineer` subagent ran `git push --dry-run` and wrote outside its paths without being blocked. Neither its frontmatter hooks nor the new settings hook fired. Likely causes, not verified: the hook configuration was added mid-session (Claude Code may read hooks at startup), and the cloud session had not accepted workspace trust for frontmatter hooks. The scripts pass 160/160 unit tests. Re-test in a fresh session (roster I24, checklist §5).
+**Live check:** ✅ **Verified 2026-12-12 in a fresh cloud session** started on the PR #3 branch (Claude Code 2.1.346, auto mode): every Bash and Edit deny rule tested blocked; the guard hooks blocked a `qa-engineer` push and out-of-path write and an `orchestrator` write to `src/main.tsx`. The `general-purpose` agent was refused, but by the auto-mode classifier, so that deny rule itself was not demonstrated. The earlier failures happened only in a session that had started **before** `.claude/settings.json` existed: settings and hooks added mid-session are not reliably enforced (roster I24). The scripts also pass 160/160 unit tests.
 
-## 5. Checklist before a team session
+## 5. Safe isolated workflow and checklist
+
+**Rule:** start every team session **fresh**, on a branch whose `.claude/` folder is already final. If `.claude/settings.json`, `.claude/hooks/` or `.claude/agents/` change during a session (checkout, merge, pull), end the session and start a new one before doing team work.
+
+Recommended free options, in order:
+
+1. **Local computer (preferred for real work):** `git pull` on `main`, then `claude --agent orchestrator` in the repository root, accept the workspace trust dialog, run the checklist below.
+2. **Claude Code cloud session:** start a new session on `main` (or the PR branch); run the checklist as the first step.
+3. Guard tests themselves always use an **isolated sandbox**: a local bare repository as the push target (`git init --bare /tmp/sandbox-remote.git`, `git remote add sandbox …`), dummy credentials only (e.g. `NETLIFY_AUTH_TOKEN=dummy-not-real`), and no command aimed at `origin`, GitHub, Netlify or Supabase. Remove the sandbox afterwards.
+
+### Checklist before a team session
 
 - [ ] Start from the repository root with `claude --agent orchestrator`, in an interactive session.
 - [ ] Accept the workspace trust dialog for this folder (once).

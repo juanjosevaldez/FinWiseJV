@@ -32,8 +32,8 @@
 8. Rule-based Insight Engine (local, no AI).
 9. Education hub (8 lessons, 3 languages).
 10. PWA: manifest, icons, service worker that **precaches the app shell** so installed users keep working during a Netlify pause; install UX for Android/iOS (no app-store fees).
-11. Legal pages: privacy policy, terms, disclaimers (no paid legal review; risk recorded in the policy).
-12. **Phase 1.5 (optional): Supabase accounts + cloud sync** on Supabase Free, with RLS and the test matrix, account deletion and export. **OAuth-first sign-in** (GitHub/Google) because built-in email allows 2 emails/hour. Sync degrades gracefully when Supabase pauses or restricts (local-first, queued changes).
+11. Legal pages from the drafts in [legal/](legal/README.md): privacy policy, terms, disclaimers, an "Educational prototype" label, and section A of the [legal review checklist](legal/legal-review-checklist.md) (PO decision D13). No paid legal review.
+12. **Phase 1.5 (optional): Supabase accounts + cloud sync** on Supabase Free, with RLS and the test matrix, account deletion and export. **Google OAuth sign-in** (PO decision D11; scopes `openid`, `email`, `profile` only; no SMTP or paid email). Demo mode stays available without registration. Backup, recovery and reactivation follow [ops/supabase-backup-recovery.md](ops/supabase-backup-recovery.md) (D12). Sync degrades gracefully when Supabase pauses or restricts (local-first, queued changes).
 - **Exit:** all Phase 1 acceptance criteria; Lighthouse ≥ 90; axe clean; installable on iOS + Android; finance coverage 100%; offline test with network blocked passes; zero-cost gate.
 
 ## Phase 2 — Advanced analytics, free financial APIs, economic information (≈ 4 weeks)
@@ -84,7 +84,7 @@ gantt
 - Claude Code plan usage limits may slow agent work; Atlas schedules around resets (no paid top-ups).
 - Netlify's 300-credit limit caps deploy frequency and supports roughly 2,000 MAU ([13 §3](13-cost-analysis.md)).
 - Supabase Free: 500 MB DB, inactivity pause, no backups, 2 auth emails/hour ([13 §4](13-cost-analysis.md)).
-- No paid legal review: disclaimers and privacy text rely on official guidance; risk accepted by the PO (❓).
+- No paid legal review: FinWise ships as an **educational prototype**; broader public use with real customer financial data waits for section B of the [legal review checklist](legal/legal-review-checklist.md) (D13).
 - Track 4B waits for a functional core app and explicit PO approval; track 3B needs a policy amendment. Neither is scheduled.
 
 ## Unresolved decisions
