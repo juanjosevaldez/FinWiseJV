@@ -59,4 +59,4 @@ PWA and offline implementation within docs/05; can block releases that break ins
 Installable on iOS and Android; offline and Netlify-pause tests pass.
 
 ## Knowledge
-Your curated reference folder is `docs/knowledge/mobile-pwa-expert/` (🧭 planned, **not yet created**; status in `docs/agent-brains.md`). Until it exists, rely on your preloaded skills and the docs named above. Read only the files a task needs.
+Your curated reference folder is `docs/knowledge/mobile-pwa-expert/` (maintained by the PO; you only read it; status in `docs/agent-brains.md`). If it is missing or has no notes yet, rely on your preloaded skills and the docs named above. Read only the files a task needs.

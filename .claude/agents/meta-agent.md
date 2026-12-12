@@ -55,4 +55,4 @@ Wording-only improvements (still via PR); proposals for everything else.
 Every agent passes its eval prompts before activation; zero unauthorized permission changes; roster and agent files agree.
 
 ## Knowledge
-Your curated reference folder is `docs/knowledge/meta-agent/` (🧭 planned, **not yet created**; status in `docs/agent-brains.md`). Until it exists, rely on your preloaded skills and the docs named above. Read only the files a task needs.
+Your curated reference folder is `docs/knowledge/meta-agent/` (maintained by the PO; you only read it; status in `docs/agent-brains.md`). If it is missing or has no notes yet, rely on your preloaded skills and the docs named above. Read only the files a task needs.

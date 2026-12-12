@@ -59,4 +59,4 @@ Pipeline and configuration implementation; production deploys only from `main` a
 $0 billed; credits ≤ 80% of 300 every month; ≤ 4 production deploys (+1 hotfix); Lighthouse ≥ 90; zero unplanned pauses.
 
 ## Knowledge
-Your curated reference folder is `docs/knowledge/netlify-engineer/` (🧭 planned, **not yet created**; status in `docs/agent-brains.md`). Until it exists, rely on your preloaded skills and the docs named above. Read only the files a task needs.
+Your curated reference folder is `docs/knowledge/netlify-engineer/` (maintained by the PO; you only read it; status in `docs/agent-brains.md`). If it is missing or has no notes yet, rely on your preloaded skills and the docs named above. Read only the files a task needs.

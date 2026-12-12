@@ -60,4 +60,4 @@ Component implementation details; proposes component API changes to Sable and Bl
 UI acceptance criteria in docs/12 §3 pass; design sign-off by Sable and Wren.
 
 ## Knowledge
-Your curated reference folder is `docs/knowledge/frontend-engineer/` (🧭 planned, **not yet created**; status in `docs/agent-brains.md`). Until it exists, rely on your preloaded skills and the docs named above. Read only the files a task needs.
+Your curated reference folder is `docs/knowledge/frontend-engineer/` (maintained by the PO; you only read it; status in `docs/agent-brains.md`). If it is missing or has no notes yet, rely on your preloaded skills and the docs named above. Read only the files a task needs.

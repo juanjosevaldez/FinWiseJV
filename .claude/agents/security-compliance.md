@@ -58,4 +58,4 @@ No access to secret values or production data; cannot change repository settings
 Every mandatory-review PR reviewed before merge; zero critical/high findings open at release; no secrets in the repository or bundle.
 
 ## Knowledge
-Your curated reference folder is `docs/knowledge/security-compliance/` (🧭 planned, **not yet created**; status in `docs/agent-brains.md`). Until it exists, rely on your preloaded skills and the docs named above. Read only the files a task needs.
+Your curated reference folder is `docs/knowledge/security-compliance/` (maintained by the PO; you only read it; status in `docs/agent-brains.md`). If it is missing or has no notes yet, rely on your preloaded skills and the docs named above. Read only the files a task needs.
