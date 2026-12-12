@@ -92,10 +92,10 @@ Every external service FinWise might use, with its free-tier limits, the hidden 
 
 | Service | Free tier | At the limit | Hidden costs / terms | Free alternatives | Status |
 |---|---|---|---|---|---|
-| **Frankfurter** (FX rates) | ✅ Free, no API key ([04 §3](04-api-research.md)). | No published limit; be polite and cache. | None; a public service can go away. | Self-host Frankfurter (open source) if needed; ECB reference rates. | **Allowed** (primary FX source) |
-| **FRED** (St. Louis Fed) | ✅ Free with an API key; non-endorsement notice and terms pass-through required; some series are third-party copyrighted ([04 §4](04-api-research.md)). | Limits at FRED's discretion. | Copyrighted series; key stored server-side only. | BLS, Treasury Fiscal Data. | **Allowed with conditions**: public-domain series only, cached server-side, notice shown |
-| **BLS API** (CPI etc.) | ✅ Free; a free registration key raises limits ([13 §1](13-cost-analysis.md)). | Daily request caps. | None known. | FRED. | **Allowed** |
-| **U.S. Treasury Fiscal Data** | Free, no key ([04](04-api-research.md)). | — | None known. | FRED. | **Allowed** |
+| **Frankfurter** (FX rates) — **primary** (D3) | ✅ Free, no API key ([04 §3](04-api-research.md)). | No published limit; be polite and cache. | None; a public service can go away. | Self-host Frankfurter (open source) if needed; ECB reference rates. | **Allowed** (primary FX source) |
+| **FRED** (St. Louis Fed) — **primary** (D3) | ✅ Free with an API key; non-endorsement notice and terms pass-through required; some series are third-party copyrighted ([04 §4](04-api-research.md)). | Limits at FRED's discretion. | Copyrighted series; key stored server-side only. | BLS, Treasury Fiscal Data. | **Allowed with conditions**: public-domain series only, cached server-side, notice shown |
+| **BLS API** (CPI etc.) | ✅ Free; a free registration key raises limits ([13 §1](13-cost-analysis.md)). | Daily request caps. | None known. | FRED. | **Allowed as fallback** |
+| **U.S. Treasury Fiscal Data** | Free, no key ([04](04-api-research.md)). | — | None known. | FRED. | **Allowed as fallback** |
 | **CoinGecko Demo** (crypto) | ✅ 10,000 calls/month, 100/min, attribution required. | Calls rejected. | ❓ Whether a free public app may use the Demo plan; paid plans start at $35/month. | Omit crypto from the MVP. | **Off by default** until terms are confirmed in writing |
 | **Alpha Vantage** (stocks) | ✅ 25 requests/day; **personal, non-commercial license only**. | — | Using it in a public app likely breaches the license; paid plans from $49.99/month. | No stock quotes in the MVP. | **Not allowed** |
 | Bank connections (Plaid etc.) | Paid / regulated | — | Per-connection fees, compliance. | Manual entry and CSV import. | **Not allowed** |
@@ -259,8 +259,36 @@ Rules: flags default to the free behavior; a missing variable means "off"; tests
 
 ## 12. Open decisions
 
-- ❓ Site name for `<site-name>.netlify.app` (PO).
-- ❓ Whether a free-tier SMTP provider is worth adding for account emails, or OAuth-only accounts suffice (PO; §9 if added).
-- ❓ Whether a keep-alive for the Supabase inactivity pause is acceptable under Supabase's terms (Sentinel to read the terms first). Until then, accept pauses; the app is local-first.
-- ❓ Legal-review risk acceptance and any free review option (PO).
-- ❓ CoinGecko Demo terms for a free public app (Nexus + Sentinel).
+- ✔ Site name: `finwisejv.netlify.app`, subject to availability (D10).
+- ✔ Account emails: no SMTP and no paid email service; Google OAuth plus a no-registration demo mode (D11).
+- ✔ Supabase inactivity pause: accepted; no keep-alive or artificial traffic (D12).
+- ✔ Legal review: prototype first, with draft legal texts and a checklist; broader use deferred (D13); free university resources or legal clinics later, no paid legal services (D15).
+- ❓ CoinGecko Demo terms for a free public app (Nexus + Sentinel). Low priority: crypto is not part of the MVP (D3).
+
+## 13. Product owner decisions (2026-12-12)
+
+D1–D9 were recorded first; D10–D19 were added later the same day.
+
+Recorded at the PO's request; they confirm and extend this policy.
+
+| # | Decision | Effect |
+|---|---|---|
+| D1 | Keep the application **simple, friendly, professional and mobile-first**. | Design priority in `CLAUDE.md`; Sable and Wren own the look and the journeys. |
+| D2 | Stay on **Netlify Free, Supabase Free and GitHub Free**. | Confirms §3; no plan changes. |
+| D3 | **Frankfurter** (FX) and **FRED** (indicators) are the **primary financial APIs**, subject to verified free-tier limits. | §4.2: both "Primary"; BLS and Treasury Fiscal Data are fallbacks only; CoinGecko stays off. |
+| D4 | **No real bank accounts**; manual transactions and CSV imports instead. | Bank connections stay "Not allowed" (§4.2). |
+| D5 | **Deterministic calculations and rule-based insights** instead of paid AI APIs. | Confirms Z6–Z9; Claude stays off (`AI_PROVIDER=none`). |
+| D6 | **Postpone the live Agent Console until the core application is functional.** | Roadmap track 4B is scheduled no earlier than the end of Phase 3; it still needs explicit PO approval because it uses the paid Claude API. Cortex is dormant. |
+| D7 | A **fine-grained personal access token**, only when necessary, **restricted to this repository**. | No token now. When a feature needs one, the PO creates it with minimum permissions and an expiry and stores it only as a Netlify secret. A GitHub App is not planned. |
+| D8 | Approved changes may be committed to `main` **if repository permissions and branch protection allow it**. | Under governance G9 the approved route is still a PR merged by the PO; agents never push to `main` (bash guard). |
+| D9 | **Zero additional development and operating costs**; no paid service without explicit PO approval. | Confirms Z1–Z3, Z13. |
+| D10 | Brand **FinWise**; preferred free address **`finwisejv.netlify.app`**, subject to availability. **No custom domain purchase.** | ✅ 2026-12-12: `https://finwisejv.netlify.app` returns Netlify's "Site not found", so the name appears free; confirm when the PO creates the site. Fallback: another free `*.netlify.app` name chosen by the PO. |
+| D11 | **Google OAuth** is the first sign-in method, subject to free-tier verification, plus a **demo mode with no registration**. **No paid email services.** | ✅ Supabase Auth supports Google sign-in (supabase.com docs, 2026-12-12); Supabase Free is $0 ([13](13-cost-analysis.md)). ✅ Google: the 100-user cap and unverified-app warning apply to apps requesting **sensitive or restricted scopes**; brand verification shows the app name and logo (Google Cloud help, 2026-12-12). 🧭 Request only `openid`, `email`, `profile`; never attach a billing account to the Google Cloud project (❓ confirm at setup that none is requested). Email sign-in and SMTP are out of scope. |
+| D12 | Stay on **Supabase Free**; accept inactivity pauses and usage limits. **No artificial traffic** to avoid pauses. Document backup, recovery and reactivation. | Procedures in [ops/supabase-backup-recovery.md](ops/supabase-backup-recovery.md). ✅ Free: no automatic backups; pause after 7 days of low activity; resume from the dashboard within 1 year (supabase.com docs, 2026-12-12). Keep-alive is **rejected**. |
+| D13 | FinWise starts as an **educational personal finance prototype**. Prepare privacy policy, terms of use, financial disclaimers and a legal review checklist. **Defer broader public use involving real customer financial data** until privacy, security and legal requirements are reviewed. | Drafts in [legal/](legal/README.md). Broader use is gated by section B of the [legal review checklist](legal/legal-review-checklist.md). |
+| D14 | The project-wide guard hook is **approved**. Keep all existing security restrictions and the **17 consolidated skills**. | `.claude/hooks/team-guard.sh` registered in `.claude/settings.json` (PR #3); roster I23. |
+| D15 | **Legal review:** explore free university resources or legal clinics at a later stage. **No paid legal services.** | Legal review checklist §C; the prototype ships with draft texts and the "Educational prototype" label (D13). |
+| D16 | **Minimum user age: 18+.** | Privacy policy and terms drafts; doc 10 (COPPA row). |
+| D17 | **Initial region: United States; default currency USD.** Keep the architecture adaptable for international expansion and multilingual support (EN default; ES/PT kept in the i18n design). | Currency and locale come from settings and `Intl`, never hard-coded; amounts carry a currency code. Non-US privacy regimes (GDPR, LGPD) are out of scope until a region is added. |
+| D18 | **Supabase `--remote` restriction approved; implementation deferred** to the database development phase. **Agents never receive database credentials.** | Roster I25. Until then the existing guards apply (remote Supabase commands, `--linked`, `--db-url`, `--project-ref` blocked) and agents hold no credentials. |
+| D19 | **MVP = frontend prototype with fictional financial data**: no authentication, no cloud database, no banking integrations, no paid APIs. Priority: a beautiful, simple, friendly, professional, mobile-first, free app. Keep manual PR review and the zero-cost policy. **No further security infrastructure** now: nonessential security enhancements wait until production deployment or real user financial data require them. | Roadmap Phase 1 "MVP scope". Google OAuth (D11) and Supabase (D12) move after the MVP. Existing controls stay unchanged. |
