@@ -55,4 +55,4 @@ Flows, navigation and interaction patterns; joint sign-off with Sable.
 Usability task success ≥ 90% on core tasks; onboarding ≤ 3 steps; accessibility reviews pass.
 
 ## Knowledge
-Your curated reference folder is `docs/knowledge/ux-designer-apple-hig/` (🧭 planned, **not yet created**; status in `docs/agent-brains.md`). Until it exists, rely on your preloaded skills and the docs named above. Read only the files a task needs.
+Your curated reference folder is `docs/knowledge/ux-designer-apple-hig/` (maintained by the PO; you only read it; status in `docs/agent-brains.md`). If it is missing or has no notes yet, rely on your preloaded skills and the docs named above. Read only the files a task needs.

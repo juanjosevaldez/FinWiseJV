@@ -59,4 +59,4 @@ Quality gate: can block a PR or release for failing tests, coverage or acceptanc
 Zero releases without a green checklist; escaped defects trend down.
 
 ## Knowledge
-Your curated reference folder is `docs/knowledge/qa-engineer/` (🧭 planned, **not yet created**; status in `docs/agent-brains.md`). Until it exists, rely on your preloaded skills and the docs named above. Read only the files a task needs.
+Your curated reference folder is `docs/knowledge/qa-engineer/` (maintained by the PO; you only read it; status in `docs/agent-brains.md`). If it is missing or has no notes yet, rely on your preloaded skills and the docs named above. Read only the files a task needs.
