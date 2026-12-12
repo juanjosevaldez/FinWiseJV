@@ -57,6 +57,10 @@ fi
 [[ $cmd =~ ${B}supabase${W}db[[:space:]]+push${E} ]] && block "supabase db push"
 [[ $cmd =~ ${B}supabase${W}functions[[:space:]]+deploy${E} ]] && block "deploying Supabase functions"
 
+# Product-owner-controlled files: agents may not touch them through the shell
+# (the path guard only sees the Edit and Write tools). Read them with the Read tool.
+[[ $cmd =~ (\.claude/(settings[^[:space:]]*\.json|hooks)|\.github/CODEOWNERS|SECURITY\.md) ]] && block "product-owner-controlled files (.claude/settings*.json, .claude/hooks, CODEOWNERS, SECURITY.md)"
+
 # Secrets: never read env files or keys.
 stripped=${cmd//.env.example/}
 [[ $stripped =~ ${B}\.env(\.[[:alnum:]_-]+)?${E} ]] && block "reading or writing .env files"
