@@ -66,7 +66,18 @@ function reducer(state: AppData, a: Action): AppData {
 function isAppData(x: unknown): x is AppData {
   if (!x || typeof x !== 'object') return false;
   const o = x as Record<string, unknown>;
-  return o.version === 1 && Array.isArray(o.transactions) && Array.isArray(o.goals) && Array.isArray(o.debts) && typeof o.budgets === 'object' && typeof o.profile === 'object';
+  const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+  const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
+  if (o.version !== 1 || !isObj(o.profile) || !isObj(o.budgets)) return false;
+  if (!Array.isArray(o.transactions) || !Array.isArray(o.goals) || !Array.isArray(o.debts)) return false;
+  const p = o.profile;
+  if (typeof p.name !== 'string' || !isNum(p.grossMonthlyIncomeCents) || !isNum(p.liquidSavingsCents) || typeof p.currency !== 'string' || typeof p.locale !== 'string') return false;
+  if (!Object.values(o.budgets).every(isNum)) return false;
+  return (
+    o.transactions.every((t) => isObj(t) && typeof t.id === 'string' && typeof t.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.date) && typeof t.description === 'string' && typeof t.categoryId === 'string' && (t.type === 'income' || t.type === 'expense') && isNum(t.amountCents)) &&
+    o.goals.every((g) => isObj(g) && typeof g.id === 'string' && typeof g.name === 'string' && typeof g.emoji === 'string' && isNum(g.targetCents) && isNum(g.savedCents) && isNum(g.monthlyCents) && isNum(g.annualRate)) &&
+    o.debts.every((d) => isObj(d) && typeof d.id === 'string' && typeof d.name === 'string' && isNum(d.balanceCents) && isNum(d.apr) && isNum(d.minPaymentCents))
+  );
 }
 
 function load(today: string): AppData {
