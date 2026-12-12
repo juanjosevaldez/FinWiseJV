@@ -14,7 +14,7 @@ FinWise provides general educational information and calculation tools. It is **
 
 ## 3. Eligibility
 
-You must be at least [13 or 18 ❓] years old and able to agree to these terms.
+You must be **18 or older** and able to agree to these terms (PO decision D16). FinWise is offered initially in the United States (D17).
 
 ## 4. Your account and your data
 

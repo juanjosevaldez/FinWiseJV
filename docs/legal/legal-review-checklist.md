@@ -18,8 +18,8 @@
 
 - [ ] **Applicability review by counsel**: FTC Act §5; GLBA Privacy and Safeguards Rules for a non-custodial, manual-entry tool; Investment Advisers Act publisher exclusion; FCRA wording; CFPB §1033 (only if bank connections are ever considered).
 - [ ] **Operator identity**: who operates FinWise (individual or entity), contact details, governing law and venue.
-- [ ] **Minimum age**: 13+ or 18+ (COPPA and product decision).
-- [ ] **Regions served**: US only, or also EU/UK (GDPR), Brazil (LGPD), Portugal/Spain, others; decide before marketing ES/PT versions abroad.
+- [x] **Minimum age**: **18+** (PO decision D16). Counsel to confirm the age-confirmation wording.
+- [x] **Regions served**: **United States first, USD default** (PO decision D17). Before adding any region (EU/UK GDPR, Brazil LGPD, Portugal/Spain, others), repeat this review for it.
 - [ ] **State privacy laws** (e.g., CCPA/CPRA): thresholds and notices.
 - [ ] **Vendor terms and data processing**: Netlify, Supabase, Google; database region; data-processing agreements if required.
 - [ ] **Security program** (Safeguards-style): named security owner, risk assessment, MFA on all admin accounts, incident response plan, vendor oversight, backup policy (manual, see [supabase-backup-recovery.md](../ops/supabase-backup-recovery.md)).
@@ -30,4 +30,4 @@
 
 ## C. Cost guard
 
-Legal review must not create costs without the PO's written approval (zero-cost policy). ❓ The PO decides whether to use a free option (for example a law-school clinic or a pro bono program) or to approve a paid review later.
+Legal review must not create costs (zero-cost policy). PO decision D15 (2026-12-12): explore **free university resources or legal clinics** at a later stage; **paid legal services are not authorized**.

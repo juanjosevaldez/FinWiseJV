@@ -50,6 +50,8 @@ Nothing in these documents is legal, tax or investment advice. Regulatory sectio
 > **Product owner decisions (2026-12-12)** ([zero-cost-policy §13](zero-cost-policy.md)): simple, friendly, professional, mobile-first app; Netlify, Supabase and GitHub Free only; **Frankfurter and FRED are the primary APIs**; no bank connections (manual entry and CSV import); deterministic calculations and rule-based insights instead of paid AI; the live Agent Console is **postponed until the core app works**; a fine-grained PAT only when necessary, restricted to this repository; zero additional cost, and no paid service without explicit PO approval.
 >
 > **Later the same day (D10–D14):** brand FinWise at `finwisejv.netlify.app` (no custom domain); Google OAuth plus a no-registration demo mode, no paid email; Supabase Free with documented [backup and recovery](ops/supabase-backup-recovery.md) and no artificial traffic; an **educational prototype** first, with [draft legal texts](legal/README.md) and broader use deferred; the project-wide guard hook approved.
+>
+> **Final decisions (D15–D19):** free legal clinics later, no paid legal services; users 18+; United States first with USD default, built for future regions and languages; Supabase `--remote` block approved but deferred to the database phase (agents never get database credentials); **the MVP is a frontend prototype with fictional data**: no auth, no cloud database, no bank links, no paid APIs.
 
 ## Top findings (executive summary)
 

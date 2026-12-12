@@ -33,7 +33,7 @@ Source of truth: `docs/03-financial-methodology.md`. Read only the section you n
 Weights: savings rate 25, DTI 25, emergency fund 25, budget adherence 15, cash flow 10. Missing components re-weight per §3.2; show which inputs were used. It is **not a credit score** - say so wherever it appears.
 
 ## Output for users
-Plain language, one decimal for percentages, currency formatted with `Intl.NumberFormat` in the user's locale. Every displayed figure must be traceable to one engine function (no numbers computed in components).
+Plain language, one decimal for percentages, currency formatted with `Intl.NumberFormat` in the user's locale. Default currency **USD** and locale `en-US` (PO decision D17); every amount carries its currency code, never hard-code `$`, so other regions can be added later. Every displayed figure must be traceable to one engine function (no numbers computed in components).
 
 ## Review checklist
 - [ ] Minor units + decimal.js; single rounding point

@@ -47,7 +47,7 @@ We do not sell or share personal data for advertising, and we do not use it for 
 - **Export:** download your data as JSON or CSV from Settings.
 - **Delete:** delete your account and all synced data from Settings. Guest data is deleted by clearing it in the app or clearing your browser's site data.
 - **Correct:** edit any entry in the app.
-- ❓ Region-specific rights (e.g., California, EU/UK GDPR, Brazil LGPD) depend on where FinWise is offered; see the [legal review checklist](legal-review-checklist.md).
+- FinWise is offered initially in the **United States** (PO decision D17). ❓ State-specific rights (e.g., California) to be confirmed in the [legal review checklist](legal-review-checklist.md); other regions' laws apply only if FinWise expands.
 
 ## 7. Retention and backups
 
@@ -59,7 +59,7 @@ We use encryption in transit (HTTPS), database access rules so that each user ca
 
 ## 9. Children
 
-FinWise is not intended for children. Users must be at least [13 or 18 ❓ product decision] years old.
+FinWise is intended for adults. You must be **18 or older** to use it (PO decision D16).
 
 ## 10. Changes
 

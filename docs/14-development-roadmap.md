@@ -22,18 +22,21 @@
 - **Exit:** CI green on an empty app; Deploy Preview works; branch protection active; zero-cost gate.
 
 ## Phase 1 — Core personal finance app + installable PWA (≈ 6–8 weeks)
+
+> **MVP scope (PO decision D19, 2026-12-12).** The first release is a **frontend prototype with fictional financial data**: no authentication, no cloud database, no banking integrations, no paid APIs, and no external API calls required. Priority: beautiful, simple, friendly, professional, mobile-first, free. United States first, **USD default**, EN first with ES/PT kept in the i18n design (D17). Items below marked *(after MVP)* wait for a later PO decision. Security work is limited to the existing controls until production deployment or real user data require more (D19).
+
 1. Design system tokens, layout, bottom navigation, dark mode, i18n framework (EN default, ES, PT). System font stack or self-hosted OFL font; Lucide icons.
 2. Finance engine (`src/lib/finance`) with all formulas and test vectors **first** (test-driven). Runs entirely in the browser.
-3. Data layer: repository interface; demo adapter (seed data); guest adapter (Dexie).
-4. Onboarding; demo mode; guest mode with export/import and delete.
-5. Transactions (manual), categories, CSV import wizard (parsed locally in a Web Worker).
+3. Data layer: repository interface; **demo adapter with fictional seed data (MVP)**; guest adapter with on-device storage (Dexie) *(after MVP)*.
+4. Onboarding; demo mode **(MVP)**; guest mode with export/import and delete *(after MVP)*.
+5. Transactions and categories on fictional data **(MVP)**; manual entry of the user's own data and the CSV import wizard (parsed locally in a Web Worker) *(after MVP)*.
 6. Dashboard + charts (with accessible summaries/tables).
 7. Budgets; savings goals + simulator; health score; calculators; debt snowball/avalanche.
 8. Rule-based Insight Engine (local, no AI).
 9. Education hub (8 lessons, 3 languages).
 10. PWA: manifest, icons, service worker that **precaches the app shell** so installed users keep working during a Netlify pause; install UX for Android/iOS (no app-store fees).
 11. Legal pages from the drafts in [legal/](legal/README.md): privacy policy, terms, disclaimers, an "Educational prototype" label, and section A of the [legal review checklist](legal/legal-review-checklist.md) (PO decision D13). No paid legal review.
-12. **Phase 1.5 (optional): Supabase accounts + cloud sync** on Supabase Free, with RLS and the test matrix, account deletion and export. **Google OAuth sign-in** (PO decision D11; scopes `openid`, `email`, `profile` only; no SMTP or paid email). Demo mode stays available without registration. Backup, recovery and reactivation follow [ops/supabase-backup-recovery.md](ops/supabase-backup-recovery.md) (D12). Sync degrades gracefully when Supabase pauses or restricts (local-first, queued changes).
+12. **Phase 1.5 (after MVP, optional): Supabase accounts + cloud sync** on Supabase Free, with RLS and the test matrix, account deletion and export. **Google OAuth sign-in** (PO decision D11; scopes `openid`, `email`, `profile` only; no SMTP or paid email). Demo mode stays available without registration. Backup, recovery and reactivation follow [ops/supabase-backup-recovery.md](ops/supabase-backup-recovery.md) (D12). Sync degrades gracefully when Supabase pauses or restricts (local-first, queued changes).
 - **Exit:** all Phase 1 acceptance criteria; Lighthouse ≥ 90; axe clean; installable on iOS + Android; finance coverage 100%; offline test with network blocked passes; zero-cost gate.
 
 ## Phase 2 — Advanced analytics, free financial APIs, economic information (≈ 4 weeks)

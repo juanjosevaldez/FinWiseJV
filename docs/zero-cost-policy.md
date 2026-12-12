@@ -262,12 +262,12 @@ Rules: flags default to the free behavior; a missing variable means "off"; tests
 - ✔ Site name: `finwisejv.netlify.app`, subject to availability (D10).
 - ✔ Account emails: no SMTP and no paid email service; Google OAuth plus a no-registration demo mode (D11).
 - ✔ Supabase inactivity pause: accepted; no keep-alive or artificial traffic (D12).
-- ✔ Legal review: prototype first, with draft legal texts and a checklist; broader use deferred (D13). ❓ Whether to use a free review option (e.g. a clinic or pro bono program) or approve a paid review later (PO).
+- ✔ Legal review: prototype first, with draft legal texts and a checklist; broader use deferred (D13); free university resources or legal clinics later, no paid legal services (D15).
 - ❓ CoinGecko Demo terms for a free public app (Nexus + Sentinel). Low priority: crypto is not part of the MVP (D3).
 
 ## 13. Product owner decisions (2026-12-12)
 
-D1–D9 were recorded first; D10–D14 were added later the same day.
+D1–D9 were recorded first; D10–D19 were added later the same day.
 
 Recorded at the PO's request; they confirm and extend this policy.
 
@@ -287,3 +287,8 @@ Recorded at the PO's request; they confirm and extend this policy.
 | D12 | Stay on **Supabase Free**; accept inactivity pauses and usage limits. **No artificial traffic** to avoid pauses. Document backup, recovery and reactivation. | Procedures in [ops/supabase-backup-recovery.md](ops/supabase-backup-recovery.md). ✅ Free: no automatic backups; pause after 7 days of low activity; resume from the dashboard within 1 year (supabase.com docs, 2026-12-12). Keep-alive is **rejected**. |
 | D13 | FinWise starts as an **educational personal finance prototype**. Prepare privacy policy, terms of use, financial disclaimers and a legal review checklist. **Defer broader public use involving real customer financial data** until privacy, security and legal requirements are reviewed. | Drafts in [legal/](legal/README.md). Broader use is gated by section B of the [legal review checklist](legal/legal-review-checklist.md). |
 | D14 | The project-wide guard hook is **approved**. Keep all existing security restrictions and the **17 consolidated skills**. | `.claude/hooks/team-guard.sh` registered in `.claude/settings.json` (PR #3); roster I23. |
+| D15 | **Legal review:** explore free university resources or legal clinics at a later stage. **No paid legal services.** | Legal review checklist §C; the prototype ships with draft texts and the "Educational prototype" label (D13). |
+| D16 | **Minimum user age: 18+.** | Privacy policy and terms drafts; doc 10 (COPPA row). |
+| D17 | **Initial region: United States; default currency USD.** Keep the architecture adaptable for international expansion and multilingual support (EN default; ES/PT kept in the i18n design). | Currency and locale come from settings and `Intl`, never hard-coded; amounts carry a currency code. Non-US privacy regimes (GDPR, LGPD) are out of scope until a region is added. |
+| D18 | **Supabase `--remote` restriction approved; implementation deferred** to the database development phase. **Agents never receive database credentials.** | Roster I25. Until then the existing guards apply (remote Supabase commands, `--linked`, `--db-url`, `--project-ref` blocked) and agents hold no credentials. |
+| D19 | **MVP = frontend prototype with fictional financial data**: no authentication, no cloud database, no banking integrations, no paid APIs. Priority: a beautiful, simple, friendly, professional, mobile-first, free app. Keep manual PR review and the zero-cost policy. **No further security infrastructure** now: nonessential security enhancements wait until production deployment or real user financial data require them. | Roadmap Phase 1 "MVP scope". Google OAuth (D11) and Supabase (D12) move after the MVP. Existing controls stay unchanged. |

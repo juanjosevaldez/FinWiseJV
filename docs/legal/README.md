@@ -11,7 +11,7 @@
 
 ## Prototype scope (D13)
 
-- The prototype is for **education and personal self-tracking**: demo mode with fictional data, guest mode with data kept on the user's device, and optional Google sign-in for sync.
+- The prototype is for **education**. The MVP is a frontend prototype with **fictional data only** (D19): no sign-in, no cloud database. Guest mode with the user's own data on their device and Google sign-in come later, and these texts already describe them. Users must be 18+ (D16); the initial region is the United States, with USD as the default currency (D17).
 - **No bank connections**; users enter their own numbers or import CSV files.
 - **Broader public use involving real customer financial data is deferred** until the items in the [legal review checklist](legal-review-checklist.md) marked "before broader use" are complete.
 - 🧭 Until then, the app shows a visible "Educational prototype" label, and onboarding recommends demo mode or guest mode.
