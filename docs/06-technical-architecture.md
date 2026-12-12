@@ -1,5 +1,7 @@
 # 06 — Technical Architecture
 
+> **Zero-cost policy (2026-12-11):** the architecture runs on Netlify Free (`*.netlify.app` subdomain), Supabase Free and GitHub Free, with computation in the browser. Claude API calls exist only behind flags that default to off ([zero-cost-policy.md](zero-cost-policy.md) §7).
+
 ## 1. Stack (🧭 Proposed)
 
 | Layer | Choice | Why |
@@ -142,11 +144,11 @@ Only `VITE_`-prefixed variables are exposed to the client by Vite. **Rule: no se
 
 ## 9. Observability (🧭)
 - Function logs (24 h on Free): structured JSON logs without financial values or prompts.
-- Error tracking: privacy-respecting, with PII scrubbing (❓ tool choice).
+- Error tracking: privacy-respecting, with PII scrubbing; no paid SaaS under the zero-cost policy (structured logs + `/api/health`; any free-tier tool needs PO approval).
 - Uptime check on `/api/health`.
 - Credit usage alerts (Netlify emails at 50/75/100%).
 
 ## Unresolved decisions
 - ❓ Sync conflict policy beyond last-write-wins (needed for households in the future).
-- ❓ Whether to move from Free to Personal ($9) early to get smart secret detection and extra credits.
-- ❓ Error-tracking/analytics vendor.
+- ✔ Resolved 2026-12-11 by the zero-cost policy: **stay on Netlify Free**; GitHub secret scanning and push protection cover secret detection.
+- ❓ Whether any free-tier error-tracking tool is worth adding (needs PO approval under the zero-cost policy); no third-party analytics in the MVP.
