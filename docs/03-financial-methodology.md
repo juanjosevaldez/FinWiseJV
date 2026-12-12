@@ -131,6 +131,8 @@ For contributions at the start of each period (annuity due), multiply the contri
 
 **Example:** PV $10,000; 7%/yr compounded monthly; $200/month; 10 years → **FV ≈ $54,713.58** (total contributed $34,000).
 
+"In today's dollars" deflates the nominal result: `FV_real = FV / (1 + inflation)^years` (2.7), so it stays correct when inflation exceeds the return (🧭 MVP choice; growing at the real rate would instead assume contributions rise with inflation).
+
 The investment growth screen shows **three scenarios** (e.g., 4% / 6% / 8%, user-editable), an inflation-adjusted line (2.7) and a disclaimer that returns are not guaranteed (Investor.gov language). It never suggests specific securities.
 
 ### 4.2 Loan payment (fully amortizing, fixed rate)
@@ -139,7 +141,7 @@ M = L · r / (1 − (1 + r)^−n)        r = APR/12;  M = L / n when r = 0
 interest_k  = round(balance_{k−1} · r)
 principal_k = M − interest_k         (last payment adjusted to clear the balance)
 ```
-**Example:** $20,000; 6% APR; 60 months → **M = $386.66**, total interest ≈ **$3,199.36**. Output: payment, total interest, full amortization schedule.
+**Example:** $20,000; 6% APR; 60 months → **M = $386.66**, total interest ≈ **$3,199.36** (60 × the unrounded payment − principal; with interest rounded per period and the last payment adjusted, the schedule totals **$3,199.35**, the value the engine tests assert). Output: payment, total interest, full amortization schedule.
 
 ### 4.3 Credit card repayment
 Months to pay off balance `B` with fixed payment `P` and monthly rate `r` (closed form):
@@ -163,7 +165,7 @@ Required contribution for a deadline of `n` months:
 ```
 C = (FV − PV·(1+i)^n) · i / ((1+i)^n − 1)
 ```
-**Example:** goal $6,000; have $1,000; $300/month; 4% APY treated as 4%/12 monthly → **n ≈ 16.07 → 17 months** (rounded up to whole months).
+**Example:** goal $6,000; have $1,000; $300/month; 4% nominal annual rate treated as 4%/12 monthly (an APR-style rate, not APY) → **n ≈ 16.07 → 17 months** (rounded up to whole months).
 
 ### 4.5 Emergency fund calculator
 ```
