@@ -61,17 +61,27 @@ export function effectiveMonthSummary(txs: Transaction[], month: string, planned
 }
 
 /**
- * Current balance = starting balance + income − expenses of transactions dated on or after the
- * balance date. Earlier transactions are already inside the starting balance, so they are skipped.
+ * Current balance = starting balance + income − expenses of transactions dated after the balance
+ * date. The starting balance already includes that day's and earlier activity, so those are skipped.
  */
 export function currentBalance(data: AppData): Cents {
   const { startingBalanceCents, balanceDate } = data.profile;
   let total: number = startingBalanceCents;
   for (const t of data.transactions) {
-    if (t.date < balanceDate) continue;
+    if (t.date <= balanceDate) continue;
     total += t.type === 'income' ? t.amountCents : -t.amountCents;
   }
   return total as Cents;
+}
+
+/**
+ * liquid_savings (docs/03 §2.4) = min(emergency savings, max(0, current balance)). Emergency savings
+ * are a part of the balance, never added to it; the cap covers spending since they were entered.
+ * The rest of the balance (bills, everyday spending) is NOT treated as an emergency fund.
+ */
+export function emergencyCushion(emergencySavingsCents: Cents | null, balanceCents: Cents): Cents | null {
+  if (emergencySavingsCents === null) return null;
+  return Math.min(emergencySavingsCents, Math.max(0, balanceCents)) as Cents;
 }
 
 export function spentInCategory(txs: Transaction[], month: string, categoryId: string): Cents {
@@ -146,8 +156,8 @@ export interface Overview {
   lastMonthBudget: { within: number; count: number };
   /** Current balance (may be negative if spending since the balance date exceeded it). */
   balanceCents: Cents;
-  /** Money available as an emergency cushion: the current balance, never below 0. docs/03 §2.4 */
-  liquidCents: Cents;
+  /** Dedicated emergency savings, capped at the current balance (null = not set). docs/03 §2.4 */
+  emergencyCents: Cents | null;
   /** Complete months whose income came from the profile because none was recorded. */
   plannedIncomeMonths: number;
 }
@@ -163,7 +173,7 @@ export function overview(data: AppData, currentMonth: string): Overview {
   const gross = data.profile.grossMonthlyIncomeCents;
   const last = months.at(-1);
   const balance = currentBalance(data);
-  const liquid = Math.max(0, balance) as Cents;
+  const emergency = emergencyCushion(data.profile.emergencySavingsCents, balance);
   const bt = last ? budgetTotals(budgetLines(data, last)) : { within: 0, count: 0 };
   return {
     months,
@@ -174,11 +184,11 @@ export function overview(data: AppData, currentMonth: string): Overview {
     debtPaymentsCents: debtPayments,
     totalDebtCents: data.debts.reduce((s, d) => s + d.balanceCents, 0) as Cents,
     dti: gross > 0 ? debtPayments / gross : avgIncome > 0 ? debtPayments / avgIncome : null,
-    emergencyMonths: essential > 0 ? liquid / essential : null,
+    emergencyMonths: emergency !== null && essential > 0 ? emergency / essential : null,
     positiveMonths: sums.filter((s) => s.netCents > 0).length,
     lastMonthBudget: { within: bt.within, count: bt.count },
     balanceCents: balance,
-    liquidCents: liquid,
+    emergencyCents: emergency,
     plannedIncomeMonths: sums.filter((s) => s.incomeSource === 'planned').length,
   };
 }
@@ -189,7 +199,7 @@ export function healthInputs(data: AppData, ov: Overview): HealthInputs {
     expensesCents: ov.avgExpensesCents,
     grossIncomeCents: data.profile.grossMonthlyIncomeCents,
     debtPaymentsCents: ov.debtPaymentsCents,
-    liquidSavingsCents: ov.liquidCents,
+    liquidSavingsCents: ov.emergencyCents ?? undefined, // unset → component unavailable (§3.2)
     essentialExpensesCents: ov.essentialCents,
     categoriesWithinLimit: ov.lastMonthBudget.within,
     categoriesWithLimit: ov.lastMonthBudget.count,

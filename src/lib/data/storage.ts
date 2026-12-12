@@ -37,14 +37,14 @@ export function isAppData(x: unknown): x is AppData {
   if (x.version !== 2 || (x.mode !== 'demo' && x.mode !== 'personal') || !isObj(x.profile)) return false;
   const p = x.profile;
   if (typeof p.name !== 'string' || p.name.length > NAME_MAX) return false;
-  if (!isAmount(p.startingBalanceCents) || !isDate(p.balanceDate) || !isAmount(p.monthlyIncomeCents) || !isAmount(p.grossMonthlyIncomeCents)) return false;
+  if (!isAmount(p.startingBalanceCents) || !isDate(p.balanceDate) || !(p.emergencySavingsCents === null || isAmount(p.emergencySavingsCents)) || !isAmount(p.monthlyIncomeCents) || !isAmount(p.grossMonthlyIncomeCents)) return false;
   if (typeof p.currency !== 'string' || typeof p.locale !== 'string') return false;
   return validLists(x);
 }
 
 /**
- * v1 (demo only) → v2. The old "emergency savings" becomes the starting balance as of `today`,
- * so the user's edited demo keeps the same balance and no past transaction is added to it.
+ * v1 (demo only) → v2. The old "savings" number becomes the starting balance as of `today`, so no
+ * past transaction is added to it. Dedicated emergency savings can't be split out of it → null.
  */
 export function migrateV1(x: unknown, today: string): AppData | null {
   if (!isObj(x) || x.version !== 1 || !isObj(x.profile) || !validLists(x)) return null;
@@ -58,6 +58,7 @@ export function migrateV1(x: unknown, today: string): AppData | null {
       name: cleanName(p.name),
       startingBalanceCents: amt(p.liquidSavingsCents),
       balanceDate: today,
+      emergencySavingsCents: null,
       monthlyIncomeCents: 0 as Cents,
       grossMonthlyIncomeCents: amt(p.grossMonthlyIncomeCents),
       currency: p.currency,

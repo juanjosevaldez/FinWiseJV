@@ -149,7 +149,7 @@ export default function HomeScreen() {
             <Wallet className="text-brand-800 dark:text-brand-400" size={22} aria-hidden />
             <p className="caption mt-2">Balance</p>
             <p className="text-xl font-semibold"><Money cents={overview.balanceCents} noCents /></p>
-            <p className="caption">{overview.emergencyMonths !== null ? `${overview.emergencyMonths.toFixed(1)} months of essentials` : 'Checking + savings'}</p>
+            <p className="caption">{overview.emergencyMonths !== null ? `${overview.emergencyMonths.toFixed(1)} months of essentials set aside` : 'Checking + savings'}</p>
           </a>
           <a href={href('/tools/debt')} className="card p-4 transition-shadow hover:shadow-lg">
             <CreditCard className="text-brand-800 dark:text-brand-400" size={22} aria-hidden />

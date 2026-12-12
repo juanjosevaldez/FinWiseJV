@@ -104,7 +104,7 @@ export function buildInsights(data: AppData, currentMonth: string, limit = 10): 
   if (ov.emergencyMonths !== null && ov.emergencyMonths < 3) {
     const target3 = ov.essentialCents * 3;
     out.push({ id: 'emergency-gap', severity: 'tip', title: 'Grow your safety cushion',
-      body: `Your savings cover ${ov.emergencyMonths.toFixed(1)} months of essential costs. Reaching 3 months means saving ${fmt(target3 - ov.liquidCents)} more.`,
+      body: `Your emergency savings cover ${ov.emergencyMonths.toFixed(1)} months of essential costs. Reaching 3 months means setting aside ${fmt(target3 - (ov.emergencyCents ?? 0))} more.`,
       action: { label: 'View goals', route: '/goals' } });
   }
 

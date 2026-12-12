@@ -21,6 +21,11 @@ export function localToday(now = new Date()): string {
   const d = String(now.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
+/** Last calendar day of a month key, e.g. '2026-11' → '2026-11-30'. */
+export function lastDayOfMonth(mk: string): string {
+  const [y, m] = mk.split('-').map(Number) as [number, number];
+  return `${mk}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}`;
+}
 export function addMonthsLabel(fromMonth: string, months: number, locale = 'en-US'): string {
   return monthLabel(addMonths(fromMonth, months), locale, 'long');
 }

@@ -5,7 +5,8 @@ import { useThemeContext, type ThemePref } from '../../app/theme';
 import { Card, Disclaimer, Field, MoneyInput, PageHeader, Segmented, Sheet } from '../../components/ui';
 import { useToast } from '../../components/toast';
 import { AboutCard } from '../../components/Credits';
-import { centsToMajor, parseMoneyInput, type Cents } from '../../lib/finance/money';
+import { centsToMajor, formatMoney, parseMoneyInput, type Cents } from '../../lib/finance/money';
+import { currentBalance } from '../../lib/finance/metrics';
 import { dayLabel } from '../../lib/data/dates';
 import { NAME_MAX, PROFILE_MAX_CENTS } from '../../lib/data/storage';
 
@@ -28,6 +29,7 @@ export default function SettingsScreen({ path }: { path: string }) {
   const p = data.profile;
   const [name, setName] = useState(p.name);
   const [balance, setBalance] = useState(fmtInput(p.startingBalanceCents));
+  const [emergency, setEmergency] = useState(p.emergencySavingsCents === null ? '' : centsToMajor(p.emergencySavingsCents).toFixed(2));
   const [income, setIncome] = useState(fmtInput(p.monthlyIncomeCents));
   const [gross, setGross] = useState(fmtInput(p.grossMonthlyIncomeCents));
   const [err, setErr] = useState<Record<string, string>>({});
@@ -36,6 +38,7 @@ export default function SettingsScreen({ path }: { path: string }) {
   useEffect(() => {
     setName(p.name);
     setBalance(fmtInput(p.startingBalanceCents));
+    setEmergency(p.emergencySavingsCents === null ? '' : centsToMajor(p.emergencySavingsCents).toFixed(2));
     setIncome(fmtInput(p.monthlyIncomeCents));
     setGross(fmtInput(p.grossMonthlyIncomeCents));
     setErr({});
@@ -49,18 +52,26 @@ export default function SettingsScreen({ path }: { path: string }) {
 
   const saveProfile = () => {
     const b = parseOptional(balance), i = parseOptional(income), g = parseOptional(gross);
+    // Empty emergency savings = not set (null), which is different from an explicit 0.
+    const es = emergency.trim() ? parseOptional(emergency) : null;
     const e: Record<string, string> = {};
     const bad = 'Enter an amount like 1250 or 1,250.00.';
     if (b === null) e.b = bad;
     if (i === null) e.i = bad;
     if (g === null) e.g = bad;
-    setErr(e);
-    if (b === null || i === null || g === null) return;
-    // A new starting balance is "as of today": only transactions from today on change it.
+    if (emergency.trim() && es === null) e.e = bad;
+    if (b === null || i === null || g === null || e.e) return setErr(e);
+    // A new starting balance is "as of the end of today": only transactions after today change it.
     const balanceChanged = b !== p.startingBalanceCents;
+    const balanceDate = balanceChanged ? today : p.balanceDate;
+    const balanceNow = currentBalance({ ...data, profile: { ...p, startingBalanceCents: b, balanceDate } });
+    // Emergency savings are part of the balance, so they can't be larger than it.
+    if (es !== null && es > Math.max(0, balanceNow)) e.e = `Emergency savings are part of your balance, so they can't be more than ${formatMoney(Math.max(0, balanceNow) as Cents)}.`;
+    setErr(e);
+    if (e.e) return;
     dispatch({
       type: 'profile/set',
-      profile: { name, startingBalanceCents: b, monthlyIncomeCents: i, grossMonthlyIncomeCents: g, ...(balanceChanged ? { balanceDate: today } : {}) },
+      profile: { name, startingBalanceCents: b, balanceDate, emergencySavingsCents: es, monthlyIncomeCents: i, grossMonthlyIncomeCents: g },
     });
     toast('Profile saved');
   };
@@ -93,13 +104,16 @@ export default function SettingsScreen({ path }: { path: string }) {
             <input id="p-name" className="input" value={name} maxLength={NAME_MAX} autoComplete="off" onChange={(e) => setName(e.target.value)} aria-describedby="p-name-hint" placeholder="e.g. Sam" />
           </Field>
           <div className="grid gap-x-3 sm:grid-cols-2">
-            <Field label="Starting balance" htmlFor="p-b" error={err.b} hint={`Cash in checking and savings as of ${dayLabel(p.balanceDate)}. Transactions from that day on are added or subtracted.`}>
+            <Field label="Starting balance" htmlFor="p-b" error={err.b} hint={`Cash in checking and savings at the end of ${dayLabel(p.balanceDate)}. Only transactions after that day are added or subtracted.`}>
               <MoneyInput id="p-b" value={balance} onChange={setBalance} invalid={!!err.b} describedBy={errId('b', 'p-b')} />
             </Field>
             <Field label="Monthly income (take-home)" htmlFor="p-i" error={err.i} hint="After taxes. Used only for months with no income recorded — never added to recorded paychecks.">
               <MoneyInput id="p-i" value={income} onChange={setIncome} invalid={!!err.i} describedBy={errId('i', 'p-i')} />
             </Field>
           </div>
+          <Field label="Emergency savings (optional)" htmlFor="p-e" error={err.e} hint="Money in your balance kept only for emergencies. It's part of your balance, not added to it. Leave empty if you don't have any set aside.">
+            <MoneyInput id="p-e" value={emergency} onChange={setEmergency} invalid={!!err.e} describedBy={errId('e', 'p-e')} />
+          </Field>
           <Field label="Gross monthly income (optional)" htmlFor="p-g" error={err.g} hint="Before taxes; used for debt-to-income. Leave empty to estimate from take-home pay.">
             <MoneyInput id="p-g" value={gross} onChange={setGross} invalid={!!err.g} describedBy={errId('g', 'p-g')} />
           </Field>

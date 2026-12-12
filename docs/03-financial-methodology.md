@@ -46,7 +46,11 @@ DTI = Σ minimum (or scheduled) monthly debt payments / gross monthly income
 coverage_months = liquid_savings / essential_monthly_expenses
 ```
 - `liquid_savings`: balances the user marks as emergency or liquid (cash, checking surplus, savings). It excludes retirement and investment accounts. 🧭
-- **Prototype v0.2 implementation:** `liquid_savings = max(0, current_balance)`, where `current_balance = starting_balance + Σ income − Σ expenses` over transactions dated **on or after** the starting-balance date (earlier transactions are already inside the starting balance, so they are not counted twice). `src/lib/finance/metrics.ts` `currentBalance`.
+- **Prototype v0.2 implementation** (reviewed by the financial analyst, 2026-12-12): `liquid_savings = min(emergency_savings, max(0, current_balance))` (`emergencyCushion` in `src/lib/finance/metrics.ts`).
+  - `emergency_savings` is the part of the balance the user marks as kept only for emergencies. It is **part of** the balance and never added to it. The rest of the checking and savings balance (bills, everyday spending) is **not** treated as an emergency fund.
+  - When it is not set (`null`), the emergency component is unavailable and the score re-weights (§3.2). An explicit 0 gives 0 points.
+  - `current_balance = starting_balance + Σ income − Σ expenses` over transactions dated **after** the starting-balance date. The starting balance already includes that day's and earlier activity, so it is never counted twice (`currentBalance`). The cap covers spending since the emergency amount was entered.
+  - Savings-goal amounts are separate tracking numbers. They are never added to the balance or to `liquid_savings`.
 - **Planned income (v0.2):** the profile's monthly take-home income is used for a complete month only when **no** income was recorded in it; recorded income always wins and the two are never added (`effectiveIncome`). The score screen says how many months used it.
 - `essential_monthly_expenses`: average over the last 3 complete months of categories flagged *essential* (housing, utilities, groceries, transport, insurance, minimum debt payments, healthcare). The user can override it.
 - Common guidance targets **3–6 months** of essential expenses (CFPB emergency-savings resources discuss starting small and building up). FinWise uses 6 months as "full score". 🧭

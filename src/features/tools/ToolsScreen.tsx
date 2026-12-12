@@ -192,7 +192,7 @@ function EmergencyCalc() {
   const ov = useMemo(() => overview(data, currentMonth), [data, currentMonth]);
   const essential = ov.essentialCents;
   const [ess, setEss] = useState(essential > 0 ? centsToMajor(essential).toFixed(2) : '3000');
-  const [have, setHave] = useState(String(centsToMajor(ov.liquidCents)));
+  const [have, setHave] = useState(String(centsToMajor(ov.emergencyCents ?? (0 as Cents))));
   const [target, setTarget] = useState<'3' | '6'>('6');
   const [save, setSave] = useState('300');
   const E = num(ess, 0, 1_000_000), H = num(have, 0, 100_000_000), S = num(save, 0, 1_000_000);

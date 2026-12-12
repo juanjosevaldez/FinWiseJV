@@ -35,8 +35,10 @@ export interface Debt {
 }
 /**
  * The user's profile, kept only in this browser.
- * - startingBalanceCents is the cash in checking + savings on `balanceDate`. Only transactions dated
- *   on or after that day change it, so money already in the balance is never counted twice.
+ * - startingBalanceCents is the cash in checking + savings at the end of `balanceDate`. Only
+ *   transactions dated after that day change it, so money already in the balance is never counted twice.
+ * - emergencySavingsCents is the part of that balance the user keeps only for emergencies. It is
+ *   part of the balance, never added to it; null = not set (the emergency indicator is unavailable).
  * - monthlyIncomeCents is planned take-home pay. It is used only for a month with no recorded
  *   income and is never added on top of recorded income.
  */
@@ -44,6 +46,7 @@ export interface Profile {
   name: string; // optional display name ('' = not set)
   startingBalanceCents: Cents;
   balanceDate: string; // ISO yyyy-mm-dd
+  emergencySavingsCents: Cents | null;
   monthlyIncomeCents: Cents; // planned take-home income (0 = not set)
   grossMonthlyIncomeCents: Cents; // before taxes, optional (0 = not set); used for debt-to-income
   currency: string;

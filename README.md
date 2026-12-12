@@ -30,7 +30,8 @@ Open http://localhost:5173. Other commands:
 Switch between your own empty profile and the demo in **Settings → Your data**. Edit your name, starting balance and monthly income in **Settings → Your profile**.
 
 **How profile numbers are used (no double counting):**
-- **Starting balance** is your cash on the day you save it. Only transactions dated on or after that day are added or subtracted, so earlier transactions are never counted twice. The current balance is also the emergency-fund input (never below $0).
+- **Starting balance** is your cash in checking and savings at the end of the day you save it. Only transactions dated after that day are added or subtracted, so earlier transactions are never counted twice.
+- **Emergency savings** (optional) is the part of that balance you keep only for emergencies. It is part of the balance, not added to it, and is capped at the current balance. FinWise never assumes your whole balance is an emergency fund; if this field is empty, the emergency indicator is left out of the score.
 - **Monthly income (take-home)** is used only for a month with no income recorded. When you record a paycheck, the recorded amount is used instead — the two are never added together.
 - **Gross monthly income** (optional) is used only for debt-to-income.
 

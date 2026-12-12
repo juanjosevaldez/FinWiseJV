@@ -92,9 +92,10 @@ export function answer(question: string, data: AppData, currentMonth: string): A
       return { intent, text: `Over the last ${ov.months.length} months you kept ${formatPercent(ov.avgSavingsRate)} of your take-home pay (about ${fmt(ov.avgIncomeCents - ov.avgExpensesCents)} a month). A common guideline is 20%.`, link: { label: 'Learn about budgeting', route: '/learn/budgeting' } };
     }
     case 'emergency': {
+      if (ov.emergencyCents === null) return { intent, text: "Add the money you keep only for emergencies in Settings, and I'll tell you how many months of essential costs it covers. FinWise doesn't treat your whole balance as an emergency fund.", link: { label: 'Open settings', route: '/settings/profile' } };
       if (ov.emergencyMonths === null) return { intent, text: 'I need some essential expenses to estimate your emergency fund coverage.' };
-      const gap6 = Math.max(0, ov.essentialCents * 6 - ov.liquidCents);
-      return { intent, text: `Your available balance of ${fmt(ov.liquidCents)} covers ${ov.emergencyMonths.toFixed(1)} months of essential costs (${fmt(ov.essentialCents)}/month). Many guides suggest 3–6 months; reaching 6 months needs ${fmt(gap6)} more.`, link: { label: 'Emergency fund calculator', route: '/tools/emergency' } };
+      const gap6 = Math.max(0, ov.essentialCents * 6 - ov.emergencyCents);
+      return { intent, text: `Your emergency savings of ${fmt(ov.emergencyCents)} cover ${ov.emergencyMonths.toFixed(1)} months of essential costs (${fmt(ov.essentialCents)}/month). Many guides suggest 3–6 months; reaching 6 months needs ${fmt(gap6)} more.`, link: { label: 'Emergency fund calculator', route: '/tools/emergency' } };
     }
     case 'debt': {
       if (!data.debts.length) return { intent, text: "You haven't added any debts. 🎉" };

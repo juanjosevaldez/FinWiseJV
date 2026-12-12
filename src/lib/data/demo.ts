@@ -1,6 +1,6 @@
 import type { Cents } from '../finance/money';
 import type { AppData, Profile, Transaction } from './types';
-import { addMonths, monthKey } from './dates';
+import { addMonths, lastDayOfMonth, monthKey } from './dates';
 
 /**
  * Fictional demo household ("Alex Rivera"). Every name, merchant and amount is invented.
@@ -70,9 +70,10 @@ export function createDemoData(today: string): AppData {
     mode: 'demo',
     profile: {
       name: 'Alex Rivera',
-      // Balance at the start of the current month; this month's transactions move it from there.
+      // Balance at the end of last month; this month's transactions move it from there.
       startingBalanceCents: $(5200),
-      balanceDate: `${currentMonth}-01`,
+      balanceDate: lastDayOfMonth(addMonths(currentMonth, -1)),
+      emergencySavingsCents: $(3000), // part of the balance above, not added to it
       monthlyIncomeCents: $(4200),
       grossMonthlyIncomeCents: $(5400),
       currency: 'USD',
@@ -84,7 +85,7 @@ export function createDemoData(today: string): AppData {
       debt: $(576), dining: $(200), entertainment: $(80), shopping: $(200), subscriptions: $(70),
     },
     goals: [
-      { id: 'g1', name: 'Emergency fund', emoji: '🛟', targetCents: $(18000), savedCents: $(5200), monthlyCents: $(300), annualRate: 0.04 },
+      { id: 'g1', name: 'Emergency fund', emoji: '🛟', targetCents: $(18000), savedCents: $(3000), monthlyCents: $(300), annualRate: 0.04 },
       { id: 'g2', name: 'Trip to Lisbon', emoji: '✈️', targetCents: $(2400), savedCents: $(850), monthlyCents: $(150), annualRate: 0 },
       { id: 'g3', name: 'New laptop', emoji: '💻', targetCents: $(1600), savedCents: $(1240), monthlyCents: $(100), annualRate: 0 },
     ],
@@ -106,6 +107,7 @@ export function createEmptyData(today: string, profile: Partial<Pick<Profile, 'n
       name: profile.name ?? '',
       startingBalanceCents: 0 as Cents,
       balanceDate: today,
+      emergencySavingsCents: null,
       monthlyIncomeCents: 0 as Cents,
       grossMonthlyIncomeCents: 0 as Cents,
       currency: 'USD',

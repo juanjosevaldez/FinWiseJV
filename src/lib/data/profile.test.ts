@@ -3,7 +3,8 @@ import type { Cents } from '../finance/money';
 import type { AppData, Transaction } from './types';
 import { createDemoData, createEmptyData } from './demo';
 import { cleanName, isAppData, migrateV1, parseSaved, PROFILE_MAX_CENTS } from './storage';
-import { budgetLines, computeHealth, currentBalance, effectiveIncome, effectiveMonthSummary, overview, unbudgetedIncome } from '../finance/metrics';
+import { budgetLines, computeHealth, currentBalance, effectiveIncome, effectiveMonthSummary, emergencyCushion, healthInputs, overview, unbudgetedIncome } from '../finance/metrics';
+import { healthScore, type HealthInputs } from '../finance/healthScore';
 import { buildInsights } from '../insights/insights';
 import { answer, greetName } from '../insights/assistant';
 import { reducer } from '../../app/store';
@@ -28,7 +29,7 @@ describe('empty profile', () => {
     expect(empty.budgets).toEqual({});
     expect(empty.goals).toEqual([]);
     expect(empty.debts).toEqual([]);
-    expect(empty.profile).toMatchObject({ name: '', startingBalanceCents: 0, monthlyIncomeCents: 0, grossMonthlyIncomeCents: 0, balanceDate: TODAY, currency: 'USD' });
+    expect(empty.profile).toMatchObject({ name: '', startingBalanceCents: 0, emergencySavingsCents: null, monthlyIncomeCents: 0, grossMonthlyIncomeCents: 0, balanceDate: TODAY, currency: 'USD' });
     expect(isAppData(empty)).toBe(true);
   });
   it('shows no score, no insights and no balance', () => {
@@ -48,9 +49,15 @@ describe('demo data stays available', () => {
   it('is marked as demo and valid', () => {
     expect(demo.mode).toBe('demo');
     expect(isAppData(demo)).toBe(true);
-    expect(demo.profile.balanceDate).toBe('2026-12-01');
+    expect(demo.profile.balanceDate).toBe('2026-11-30');
   });
-  it('balance = starting balance + this month’s net (transactions before the balance date are not re-added)', () => {
+  it('demo emergency savings are part of the balance and match the emergency-fund goal', () => {
+    expect(demo.profile.emergencySavingsCents).toBe(c(3000));
+    expect(demo.goals.find((g) => g.id === 'g1')!.savedCents).toBe(c(3000));
+    expect(demo.goals.reduce((s, g) => s + g.savedCents, 0)).toBeLessThanOrEqual(demo.profile.startingBalanceCents);
+    expect(overview(demo, '2026-12').emergencyCents).toBe(c(3000));
+  });
+  it('balance = starting balance + this month’s net (transactions on or before the balance date are not re-added)', () => {
     const net = demo.transactions.filter((t) => t.date >= '2026-12-01').reduce((s, t) => s + (t.type === 'income' ? t.amountCents : -t.amountCents), 0);
     expect(currentBalance(demo)).toBe(c(5200) + net);
   });
@@ -64,25 +71,22 @@ describe('greeting', () => {
 });
 
 describe('starting balance — no double counting', () => {
-  it('ignores transactions dated before the balance date', () => {
+  it('ignores transactions dated on or before the balance date', () => {
     const d = personal({ startingBalanceCents: c(1000), balanceDate: '2026-12-10' }, [
       tx('2026-12-01', 'expense', 300), // already inside the starting balance
       tx('2026-12-09', 'income', 2000), // already inside the starting balance
-      tx('2026-12-10', 'expense', 50), // on the balance date → counts
+      tx('2026-12-10', 'expense', 50), // same day → already inside the starting balance
       tx('2026-12-11', 'income', 400),
     ]);
-    expect(currentBalance(d)).toBe(c(1000 - 50 + 400));
+    expect(currentBalance(d)).toBe(c(1000 + 400));
   });
-  it('can go negative, but the emergency cushion never does', () => {
-    const d = personal({ startingBalanceCents: c(100), balanceDate: '2026-11-01' }, [tx('2026-11-03', 'expense', 250, 'housing')]);
-    const ov = overview(d, '2026-12');
-    expect(ov.balanceCents).toBe(c(-150));
-    expect(ov.liquidCents).toBe(0);
-    expect(ov.emergencyMonths).toBe(0);
+  it('J: a balance set today is not reduced by an expense recorded today', () => {
+    const d = personal({ startingBalanceCents: c(1000), balanceDate: '2026-12-12' }, [tx('2026-12-12', 'expense', 50)]);
+    expect(currentBalance(d)).toBe(c(1000));
   });
-  it('the balance is the emergency-fund input', () => {
-    const d = personal({ startingBalanceCents: c(6000), balanceDate: TODAY }, [tx('2026-11-03', 'expense', 2000, 'housing')]);
-    expect(overview(d, '2026-12').emergencyMonths).toBeCloseTo(3, 10);
+  it('the balance can go negative', () => {
+    const d = personal({ startingBalanceCents: c(100), balanceDate: '2026-10-31' }, [tx('2026-11-03', 'expense', 250, 'housing')]);
+    expect(overview(d, '2026-12').balanceCents).toBe(c(-150));
   });
 });
 
@@ -124,11 +128,11 @@ describe('monthly income — recorded wins, never summed', () => {
     expect(buildInsights(withIncome, '2026-12').map((i) => i.id)).not.toContain('negative-cash-flow');
   });
   it('the health score updates from the user inputs', () => {
-    const base = personal({ monthlyIncomeCents: c(4000), startingBalanceCents: c(1000), balanceDate: TODAY }, [
+    const base = personal({ monthlyIncomeCents: c(4000), startingBalanceCents: c(12000), emergencySavingsCents: c(1000), balanceDate: TODAY }, [
       tx('2026-11-01', 'expense', 1500, 'housing'), tx('2026-11-10', 'expense', 500, 'groceries'),
     ], { budgets: { housing: c(1500), groceries: c(600) } });
     const low = computeHealth(base, '2026-12').health;
-    const high = computeHealth({ ...base, profile: { ...base.profile, startingBalanceCents: c(12000) } }, '2026-12').health;
+    const high = computeHealth({ ...base, profile: { ...base.profile, emergencySavingsCents: c(12000) } }, '2026-12').health;
     expect(low.kind).toBe('score');
     expect(high.kind).toBe('score');
     if (low.kind === 'score' && high.kind === 'score') expect(high.score).toBeGreaterThan(low.score);
@@ -172,9 +176,12 @@ describe('local storage parsing', () => {
     expect(isAppData({ ...d, profile: { ...d.profile, startingBalanceCents: -1 } })).toBe(false);
     expect(isAppData({ ...d, profile: { ...d.profile, monthlyIncomeCents: PROFILE_MAX_CENTS + 1 } })).toBe(false);
     expect(isAppData({ ...d, profile: { ...d.profile, balanceDate: 'yesterday' } })).toBe(false);
+    expect(isAppData({ ...d, profile: { ...d.profile, emergencySavingsCents: -5 } })).toBe(false);
+    expect(isAppData({ ...d, profile: { ...d.profile, emergencySavingsCents: undefined } })).toBe(false);
+    expect(isAppData({ ...d, profile: { ...d.profile, emergencySavingsCents: c(10) } })).toBe(true);
     expect(isAppData({ ...d, profile: { ...d.profile, name: 'x'.repeat(41) } })).toBe(false);
   });
-  it('migrates v0.1 demo data: old savings become the balance as of today', () => {
+  it('migrates v0.1 demo data: old savings become the balance as of today, emergency savings unset', () => {
     const v2 = createDemoData(TODAY);
     const v1 = {
       version: 1,
@@ -184,14 +191,85 @@ describe('local storage parsing', () => {
     const m = migrateV1(v1, TODAY)!;
     expect(isAppData(m)).toBe(true);
     expect(m.mode).toBe('demo');
-    expect(m.profile).toMatchObject({ startingBalanceCents: c(5200), balanceDate: TODAY, grossMonthlyIncomeCents: c(5400), monthlyIncomeCents: 0 });
-    // Only today's transactions move the migrated balance; history is not added again.
-    const todayNet = v2.transactions.filter((t) => t.date === TODAY).reduce((s, t) => s + (t.type === 'income' ? t.amountCents : -t.amountCents), 0);
-    expect(currentBalance(m)).toBe(c(5200) + todayNet);
+    expect(m.profile).toMatchObject({ startingBalanceCents: c(5200), balanceDate: TODAY, emergencySavingsCents: null, grossMonthlyIncomeCents: c(5400), monthlyIncomeCents: 0 });
+    // History (including today) is already inside the migrated balance.
+    expect(currentBalance(m)).toBe(c(5200));
+    expect(overview(m, '2026-12').emergencyMonths).toBeNull();
     expect(parseSaved(JSON.stringify(v1), TODAY)).toEqual(m);
   });
   it('cleanName strips control characters and limits length', () => {
     expect(cleanName('A\u0000li\tce')).toBe('A li ce');
     expect(cleanName('y'.repeat(60))).toHaveLength(40);
+  });
+});
+
+// Keynes review vectors (financial-analyst). Essentials $2,000/month unless stated.
+describe('emergency savings vs. available balance (docs/03 §2.4)', () => {
+  /** One complete month (Nov) with $2,000 of essential spending; balance set at the end of Oct. */
+  const withEssentials = (startDollars: number, emergency: number | null, extra: Transaction[] = []) =>
+    personal({ startingBalanceCents: c(startDollars), balanceDate: '2026-10-31', emergencySavingsCents: emergency === null ? null : c(emergency) },
+      [tx('2026-11-02', 'expense', 2000, 'housing'), ...extra]);
+
+  it('the whole balance is NOT treated as an emergency fund', () => {
+    const ov = overview(withEssentials(10000, null), '2026-12');
+    expect(ov.balanceCents).toBe(c(8000));
+    expect(ov.emergencyCents).toBeNull();
+    expect(ov.emergencyMonths).toBeNull();
+    expect(healthInputs(withEssentials(10000, null), ov).liquidSavingsCents).toBeUndefined();
+  });
+  it('A: balance 6,000, emergency 3,000 → 1.5 months, 6.25 points', () => {
+    const d = withEssentials(8000, 3000); // 8,000 − 2,000 rent = 6,000 balance
+    const ov = overview(d, '2026-12');
+    expect(ov.balanceCents).toBe(c(6000));
+    expect(ov.emergencyMonths).toBeCloseTo(1.5, 10);
+    const r = healthScore(healthInputs(d, ov));
+    expect(r.components.find((x) => x.id === 'emergency')!.points).toBeCloseTo(6.25, 10);
+  });
+  it('B: spending below the emergency amount caps it at the balance → 1,200, 0.6 months, 2.5 points', () => {
+    const d = withEssentials(8000, 3000, [tx('2026-11-20', 'expense', 4800, 'other')]);
+    const ov = overview(d, '2026-12');
+    expect(ov.balanceCents).toBe(c(1200));
+    expect(ov.emergencyCents).toBe(c(1200));
+    expect(ov.emergencyMonths).toBeCloseTo(0.6, 10);
+    expect(healthScore(healthInputs(d, ov)).components.find((x) => x.id === 'emergency')!.points).toBeCloseTo(2.5, 10);
+  });
+  it('C: negative balance → emergency cushion 0', () => {
+    expect(emergencyCushion(c(500), c(-150))).toBe(0);
+    expect(emergencyCushion(null, c(-150))).toBeNull();
+  });
+  it('emergency savings are never added to the balance', () => {
+    const d = withEssentials(8000, 3000);
+    expect(currentBalance(d)).toBe(c(6000));
+    expect(overview(d, '2026-12').balanceCents).toBe(c(6000));
+  });
+
+  // docs/03 §3.3 worked example inputs, with liquid savings from emergencyCushion
+  const s33 = (liquid: Cents | null): HealthInputs => ({
+    netIncomeCents: c(4000), expensesCents: c(3400), grossIncomeCents: c(5000), debtPaymentsCents: c(1000),
+    liquidSavingsCents: liquid ?? undefined, essentialExpensesCents: c(2400), categoriesWithinLimit: 7, categoriesWithLimit: 9,
+    positiveMonths: 2, monthsObserved: 3,
+  });
+  const score = (inp: HealthInputs) => { const r = healthScore(inp); return r.kind === 'score' ? r : null; };
+  it('D: emergency not set → component unavailable, 4 of 5, score 78', () => {
+    const r = score(s33(emergencyCushion(null, c(9000))))!;
+    expect(r.available).toBe(4);
+    expect(r.score).toBe(78);
+  });
+  it('E: emergency explicitly 0 → 0 points, score 59', () => {
+    expect(score(s33(emergencyCushion(0 as Cents, c(9000))))!.score).toBe(59);
+  });
+  it('F: emergency 6,000 with balance 9,000 → cap does not bind, score 69', () => {
+    expect(score(s33(emergencyCushion(c(6000), c(9000))))!.score).toBe(69);
+  });
+  it('G: emergency 6,000 with balance 4,800 → capped to 2.0 months, score 67', () => {
+    const liquid = emergencyCushion(c(6000), c(4800))!;
+    expect(liquid / c(2400)).toBeCloseTo(2, 10);
+    expect(score(s33(liquid))!.score).toBe(67);
+  });
+  it('I: debt-category transactions do not add to DTI (only minimum payments count)', () => {
+    const d = personal({ grossMonthlyIncomeCents: c(5000) }, [tx('2026-11-01', 'income', 4000), tx('2026-11-08', 'expense', 1000, 'debt')], {
+      debts: [{ id: 'd', name: 'Loan', balanceCents: c(20000), apr: 0.07, minPaymentCents: c(1000) }],
+    });
+    expect(overview(d, '2026-12').dti).toBeCloseTo(0.2, 10);
   });
 });

@@ -6,7 +6,7 @@ import { cleanName, LEGACY_STORAGE_KEY, parseSaved, STORAGE_KEY } from '../lib/d
 import type { Cents } from '../lib/finance/money';
 
 /** Editable profile fields. The data mode, currency and locale are not edited here. */
-export type ProfileUpdate = Partial<Pick<Profile, 'name' | 'startingBalanceCents' | 'balanceDate' | 'monthlyIncomeCents' | 'grossMonthlyIncomeCents'>>;
+export type ProfileUpdate = Partial<Pick<Profile, 'name' | 'startingBalanceCents' | 'balanceDate' | 'emergencySavingsCents' | 'monthlyIncomeCents' | 'grossMonthlyIncomeCents'>>;
 
 export type Action =
   | { type: 'tx/upsert'; tx: Transaction }
@@ -56,6 +56,7 @@ export function reducer(state: AppData, a: Action): AppData {
       if (u.name !== undefined) profile.name = cleanName(u.name);
       if (u.startingBalanceCents !== undefined) profile.startingBalanceCents = u.startingBalanceCents;
       if (u.balanceDate !== undefined) profile.balanceDate = u.balanceDate;
+      if (u.emergencySavingsCents !== undefined) profile.emergencySavingsCents = u.emergencySavingsCents;
       if (u.monthlyIncomeCents !== undefined) profile.monthlyIncomeCents = u.monthlyIncomeCents;
       if (u.grossMonthlyIncomeCents !== undefined) profile.grossMonthlyIncomeCents = u.grossMonthlyIncomeCents;
       return { ...state, profile };
