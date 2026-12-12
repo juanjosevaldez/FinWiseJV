@@ -148,8 +148,9 @@ Each entry: model reason · personality in practice · core expertise · knowled
 | Verity | `docs/knowledge/qa-engineer/` | ❌ missing | Yes | doc 12; skill `testing-qa` |
 | Launch | `docs/knowledge/netlify-engineer/` | ❌ missing | Yes (Netlify, CI) | doc 13; docs/zero-cost-policy.md; skill `netlify-platform`, `zero-cost-guard` |
 
-❓ **Write access.** No agent's path guard includes `docs/knowledge/`, and `.claude/hooks/team-paths.conf` is PO-controlled. Options: (a) the PO creates and edits the folders in a plain session (no change to guards), or (b) the PO approves adding `docs/knowledge/<own-name>/*` to each agent's write paths (frontmatter + `team-paths.conf`, Sentinel review). 🧭 Recommend (a) for now.
+✅ **Write access (PO decision 2026-12-12):** the PO creates and edits the knowledge folders in a plain session (no `agent_type`), so no guard, path list or `team-paths.conf` changes. Agents only read them. Agents may draft proposed knowledge content in their task reports; the PO decides what goes in.
 
 ## 5. Change log
 
 - 2026-12-12 — Created. Atlas → Opus 5.5 (medium); Vault → Sonnet 5.5 (medium); persona traits, "How you work" and "Knowledge" sections added to all 15 agents; shared "Professional behavior" added to `CLAUDE.md`; stale table removed from roster §3.3. Permissions, tools, paths, hooks, skills and decisions D1–D19 unchanged.
+- 2026-12-12 — PO decision: knowledge folders are created and maintained by the PO in a plain session; agents read only.
