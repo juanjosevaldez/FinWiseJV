@@ -14,7 +14,7 @@
 ## Phase 0 — Foundations (setup)
 - ✅ Research and planning docs (this folder), expert roster, zero-cost policy.
 - Security prerequisites P1–P12 ([security-prerequisites-guide.md](security-prerequisites-guide.md)), all on free GitHub features. Baseline files are in review in a separate PR.
-- Create `.claude/agents/*.md` for the team ([expert-roster.md](expert-roster.md)), including the zero-cost rules and token economy in every agent's instructions.
+- ✅ (2026-12-12, in review) 15 project subagents in `.claude/agents/`, 17 shared skills in `.claude/skills/`, path and command guard hooks in `.claude/hooks/`, and the root `CLAUDE.md` ([expert-roster.md](expert-roster.md) §12).
 - Repository scaffold: Vite + React + TS + Tailwind, ESLint/Prettier, Vitest, Playwright, GitHub Actions CI (public repo → free minutes).
 - Connect Netlify (Free) to the repo on a **`*.netlify.app` subdomain**; Deploy Previews on PRs (0 credits).
 - Feature-flag skeleton with free defaults; CI job that runs tests with paid flags off.
@@ -37,7 +37,7 @@
 - **Exit:** all Phase 1 acceptance criteria; Lighthouse ≥ 90; axe clean; installable on iOS + Android; finance coverage 100%; offline test with network blocked passes; zero-cost gate.
 
 ## Phase 2 — Advanced analytics, free financial APIs, economic information (≈ 4 weeks)
-1. Netlify Functions: `market-fx` (Frankfurter, no key), scheduled `market-indicators` (FRED/BLS/Treasury, cached in Blobs).
+1. Netlify Functions: `market-fx` (**Frankfurter**, no key — primary) and scheduled `market-indicators` (**FRED** — primary; BLS/Treasury only as fallbacks), cached in Blobs (PO decision D3).
 2. Markets & Economy screen: exchange rates + converter, inflation (CPI YoY), policy and mortgage rates, with attributions and the FRED notice/terms link.
 3. Inflation-adjusted views (real values) and multi-currency reporting — computed locally.
 4. Advanced analytics: month-over-month comparisons, trends, recurring-expense detection, cash-flow forecast (deterministic) — computed locally.
@@ -57,7 +57,7 @@
 1. **Development workflow at $0:** agents work through Claude Code (existing plan) and GitHub PRs — branch → PR → mandatory reviews → CI → PO merge → Netlify deploy from `main` ([expert-roster §7](expert-roster.md)). No in-app console is needed for this.
 2. Hardening: required status checks, CodeQL (free on public repos), protected-path CI check, release-train automation that counts deploys.
 3. Ops: monthly usage review, free-tier re-verification each quarter, incident runbook.
-4. **Optional track 4B (disabled): live Agent Console** ([09](09-agent-console.md)). Requires the Claude API (paid) and admin infrastructure; `AGENT_CONSOLE_MODE=off`. Not started unless the PO amends the policy.
+4. **Track 4B (postponed): live Agent Console** ([09](09-agent-console.md)). **Postponed until the core application is functional** (PO decision D6), so no earlier than the Phase 3 exit. It needs the Claude API (paid), so starting it also needs the PO's explicit approval; `AGENT_CONSOLE_MODE=off` until then. GitHub access would use a fine-grained personal access token created only when necessary and restricted to this repository (D7).
 5. Future (each needs a zero-cost review first): household sharing, reminders/push, receipt OCR, Capacitor wrapper evaluation, open-banking (separate compliance track, paid → not allowed under the current policy).
 - **Exit:** workflow documented and used for at least one full release; no agent can deploy or merge; zero-cost gate.
 
@@ -85,7 +85,7 @@ gantt
 - Netlify's 300-credit limit caps deploy frequency and supports roughly 2,000 MAU ([13 §3](13-cost-analysis.md)).
 - Supabase Free: 500 MB DB, inactivity pause, no backups, 2 auth emails/hour ([13 §4](13-cost-analysis.md)).
 - No paid legal review: disclaimers and privacy text rely on official guidance; risk accepted by the PO (❓).
-- Phase 4B and Phase 3B depend on a policy amendment and are not scheduled.
+- Track 4B waits for a functional core app and explicit PO approval; track 3B needs a policy amendment. Neither is scheduled.
 
 ## Unresolved decisions
 - ❓ Whether cloud sync (1.5) is part of the public MVP or follows it.

@@ -112,7 +112,7 @@ Sources: platform.claude.com/docs (model and pricing tables, as cached 2026-11 i
 
 ## 9. GitHub REST API (for the Agent Console)
 
-See [09](09-agent-console.md). Uses: contents API (read files), git database API (blobs/trees/commits/refs) or contents API (create/update files on a branch), pulls API (open PRs), checks/statuses (read CI results). Auth: a **fine-grained personal access token restricted to `juanjosevaldez/FinWiseJV`** with minimal permissions, or (better long-term) a GitHub App installation token.
+See [09](09-agent-console.md). Uses: contents API (read files), git database API (blobs/trees/commits/refs) or contents API (create/update files on a branch), pulls API (open PRs), checks/statuses (read CI results). Auth: a **fine-grained personal access token restricted to `juanjosevaldez/FinWiseJV`** with minimal permissions, created by the PO **only when a feature needs it** (PO decision D7, 2026-12-12; a GitHub App is not planned).
 
 ## 10. Caching and quota strategy (🧭)
 

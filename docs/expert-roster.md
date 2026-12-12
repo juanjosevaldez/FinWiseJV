@@ -733,6 +733,8 @@ Columns: **At** Atlas · **Fo** Forge · **Bl** Blueprint · **Ke** Keynes · **
 
 Every skill has exactly one primary owner. Owners maintain the conventions for their skill and mentor reviewers.
 
+> **Implementation note (2026-12-12):** this matrix describes knowledge areas. The files in `.claude/skills/` consolidate them into 17 skills; see §12.2.
+
 ---
 
 ## 7. Collaboration framework
@@ -893,21 +895,26 @@ The previous research is **not overwritten**. Each item below is flagged for a P
 
 | ID | Where | Inconsistency | Proposed resolution (🧭) | Status |
 |---|---|---|---|---|
-| I1 | [09 §3](09-agent-console.md) | Defines 8 agents; this roster defines 15 (mapping in §1). The Product Manager agent is absorbed by Atlas. | Update 09 §3 after the PO approves this roster, keeping the mapping table. | ❓ PO |
-| I2 | [09 §3](09-agent-console.md) protected paths | `.claude/agents/**` is protected, and 09 says protected paths are "made by a human directly, outside the console". This conflicts with Forge's mandate to draft agent definitions. | Forge may author **PRs outside the Agent Console** for `.claude/**`, with mandatory PO (CODEOWNERS) review and Sentinel review for permission changes; the console itself still cannot propose them. | ❓ PO |
+| I1 | [09 §3](09-agent-console.md) | Defines 8 agents; this roster defines 15 (mapping in §1). The Product Manager agent is absorbed by Atlas. | Update 09 §3 after the PO approves this roster, keeping the mapping table. | ✔ Implemented 2026-12-12: 15 subagents in `.claude/agents/` (roster wins over 09 §3; 09 unchanged except its status notes). |
+| I2 | [09 §3](09-agent-console.md) protected paths | `.claude/agents/**` is protected, and 09 says protected paths are "made by a human directly, outside the console". This conflicts with Forge's mandate to draft agent definitions. | Forge may author **PRs outside the Agent Console** for `.claude/**`, with mandatory PO (CODEOWNERS) review and Sentinel review for permission changes; the console itself still cannot propose them. | ✔ Implemented 2026-12-12: Forge writes `.claude/agents/**` and `.claude/skills/**` only through PRs; CODEOWNERS (PR #1) requires PO review; Forge cannot widen permissions (G-rules, `agent-design` skill). |
 | I3 | [09 §3](09-agent-console.md) protected paths | `netlify/functions/admin*`, `src/features/admin/**`, `netlify.toml`, `.github/workflows/**` and RLS migrations are "protected", yet Cortex, Launch and Vault must build them. | Clarify that 09's protection applies to **proposals made through the Agent Console**. Development-time PRs (Claude Code sessions) may touch these paths with elevated review (Sentinel + PO via CODEOWNERS). Alternative: human-authored only (slower). | ❓ PO |
 | I4 | [11](11-ui-ux-design.md) | 11 specifies a "calm" dark-green token set and solid surfaces; the new direction adds Apple-inspired Liquid Glass translucency. Glass surfaces can break the verified contrast ratios. | Keep the 11 tokens as the baseline; Sable proposes a glass material layer with solid fallbacks and contrast verified against worst-case backgrounds. Update 11 only after the Sable + Wren proposal is approved. | ❓ PO |
 | I5 | [09 §3](09-agent-console.md) | Models listed as "Opus" / "Sonnet/Opus" generically; this roster assigns specific tiers and effort levels (§3.2–3.3). | No conflict in intent; adopt §3.2 once the PO approves. | 🧭 |
-| I6 | [09 §2](09-agent-console.md) | The agent file body headings (Personality, Responsibilities, Permissions, Deliverables, Limitations) don't cover the roster fields (skills, collaborators, authority, model rationale, success criteria). | Extend the body format in the next stage (Forge), keeping 09's headings and adding: Skills, Collaborates with, Decision authority, Tools, Success criteria. The console parser must support the added headings. | ❓ PO |
-| I7 | [14 Phase 0](14-development-roadmap.md) | Says "Create `.claude/agents/*.md` for the eight agents". This stage explicitly defers creation, and the count is now 15. | Update the roadmap after approval: Phase 0 = roster approved → prerequisites P1–P12 → 15 agent definitions (Forge) → scaffold. | ❓ PO |
+| I6 | [09 §2](09-agent-console.md) | The agent file body headings (Personality, Responsibilities, Permissions, Deliverables, Limitations) don't cover the roster fields (skills, collaborators, authority, model rationale, success criteria). | Extend the body format in the next stage (Forge), keeping 09's headings and adding: Skills, Collaborates with, Decision authority, Tools, Success criteria. The console parser must support the added headings. | ✔ Implemented 2026-12-12: bodies use Persona, Mission, Responsibilities, Communication style, Tools and permissions, Quality standards, Restrictions, Decision authority, Success criteria. |
+| I7 | [14 Phase 0](14-development-roadmap.md) | Says "Create `.claude/agents/*.md` for the eight agents". This stage explicitly defers creation, and the count is now 15. | Update the roadmap after approval: Phase 0 = roster approved → prerequisites P1–P12 → 15 agent definitions (Forge) → scaffold. | ✔ Implemented 2026-12-12: roadmap Phase 0 updated. |
 | I8 | [09 §4](09-agent-console.md) | The console's job model is **one agent per job, chosen by the admin**. Atlas orchestrating multiple agents inside the console is not designed. | 🧭 Atlas produces a plan of sub-jobs inside the console; each sub-job is shown to the admin and starts only on confirmation (or auto-starts within a pre-approved budget). Requires an ADR in Phase 4. | ❓ PO |
-| I9 | Claude Code behavior | *Corrected 2026-12-11:* the first version of this roster assumed subagents cannot spawn subagents. ✅ The current docs say they can, up to three layers by default. | Atlas may run as the main-session agent (🧭 preferred for transparency) or as a delegating subagent. Keep nesting shallow (Atlas → specialist → at most one helper) to control cost. | 🧭 Decide in next stage |
-| I10 | [09 §5](09-agent-console.md), P2 | A fine-grained PAT acts as the PO. PRs it opens are authored by the PO, who cannot approve their own PR if approvals are required. | Prefer a GitHub App (bot identity) before enabling required approvals, or use "0 approvals + required checks + PO merge" until then. | ❓ PO |
+| I9 | Claude Code behavior | *Corrected 2026-12-11:* the first version of this roster assumed subagents cannot spawn subagents. ✅ The current docs say they can, up to three layers by default. | Atlas may run as the main-session agent (🧭 preferred for transparency) or as a delegating subagent. Keep nesting shallow (Atlas → specialist → at most one helper) to control cost. | ✔ Implemented 2026-12-12: `CLAUDE.md` documents both modes (`claude --agent orchestrator` or the `orchestrator` subagent); specialists have no Agent tool, so nesting stays at Atlas → specialist. |
+| I10 | [09 §5](09-agent-console.md), P2 | A fine-grained PAT acts as the PO. PRs it opens are authored by the PO, who cannot approve their own PR if approvals are required. | Prefer a GitHub App (bot identity) before enabling required approvals, or use "0 approvals + required checks + PO merge" until then. | ❓ Open. PO decision D7 (2026-12-12) chose a fine-grained PAT only when necessary, restricted to this repository; until then keep "0 approvals + required checks + PO merge". |
 | I11 | [13](13-cost-analysis.md) | Cost analysis covered operating costs only; development-time AI usage was not estimated. | Resolved by the zero-cost policy: development runs within the PO's existing Claude Code plan; usage limits, not dollars, are the constraint. | Resolved 2026-12-11 |
 | I12 | [10 §3.5](10-security-and-compliance.md) | Marked secret scanning/push protection availability as ❓. | Now ✅ verified enabled (public repository). Update 10 in a later docs pass. | Resolved (doc update pending) |
 | I14 | [09](09-agent-console.md) | The Agent Console (Phase 4) requires the paid Claude API. | Live console disabled by default (track 4B); development runs through Claude Code and GitHub PRs at $0. Doc 09 has a status note. | Resolved (policy) |
 | I15 | [08](08-ai-financial-assistant.md) | The AI assistant design assumes the Claude API. | The rule-based assistant is the default; the Claude adapter is optional, disabled, mock-tested only. Doc 08 has a status note. | Resolved (policy) |
 | I16 | [security-prerequisites-guide.md](security-prerequisites-guide.md) Step 7 | Creates Anthropic workspaces with spend limits. | Not needed under the zero-cost policy (no API keys); keep only 2FA on the Claude account. | Resolved (policy) |
+| I17 | §6 skills matrix | The matrix lists 41 skill rows; the implementation has 17 skill files. | ✔ Consolidated 2026-12-12 to respect the skill-listing budget and token cost; generic knowledge the model already has gets no file. Mapping in §12.2. | Implemented |
+| I18 | `SECURITY.md` and PR #1 deny rules | PR #1's `.claude/settings.json` denies edits to `SECURITY.md`, so Sentinel cannot maintain it. | The PO edits `SECURITY.md`; Sentinel proposes text in `docs/security/`. | ❓ PO to confirm |
+| I19 | Hooks | The path and command guards are hooks in agent frontmatter. ✅ Hooks run only after the workspace-trust prompt is accepted and do not run in non-interactive `-p` sessions (code.claude.com/docs, 2026-12-12). | Accept workspace trust once; do not run agents with `-p`; branch rules and CODEOWNERS remain the real control. | ❓ PO to note |
+| I20 | Bash vs path guard | An agent with Bash can write files through shell commands, bypassing the Edit/Write path guard. | Treat the path guard as a speed bump; reviewers check that every changed file belongs to the author's paths (`git-workflow` skill). | Accepted risk |
+| I21 | Atlas's `Agent(...)` allowlist | ✅ The type list inside `Agent(...)` is enforced only when Atlas runs as the main session (`claude --agent orchestrator`); as a subagent it is ignored (docs, 2026-12-12). | Prefer the main-session mode; specialists cannot spawn agents in either mode. | Documented |
 | I13 | [11 §2](11-ui-ux-design.md) typography | 11 suggests "system font stack (or Inter, self-hosted)". The Apple-inspired direction favors the system stack (SF Pro on Apple devices) over Inter. | Sable to decide; bundling Apple fonts is not proposed (licensing). | ❓ Sable + PO |
 
 ---
@@ -915,7 +922,44 @@ The previous research is **not overwritten**. Each item below is flagged for a P
 ## 11. Next stage checklist (for the PO)
 
 1. Review and approve this roster (or request changes), including the identifiers in §3.2.
-2. Decide I1–I16 (Atlas will present them as a decision list; I11 and I14–I16 are already resolved by the zero-cost policy).
+2. Decide the open items in §10 (Atlas will present them as a decision list; I11 and I14–I16 are already resolved by the zero-cost policy).
 3. Complete security prerequisites **P1–P12** (§2.2). The repository admin must do them, not agents.
 4. Confirm the zero-cost setup: no payment methods on Netlify, Supabase or for Actions; the repository stays public; no Anthropic API key; no extra usage on the Claude plan ([zero-cost-policy](zero-cost-policy.md)).
-5. Then Forge drafts the 15 `.claude/agents/*.md` files and the shared prompt library, followed by agent evals and PO approval, before any application code is written.
+5. ✔ (2026-12-12, in review) The 15 `.claude/agents/*.md` files, 17 shared skills, guard hooks and root `CLAUDE.md` are drafted (§12). Next: PO approval of that PR, then agent evals, before any application code is written.
+
+---
+
+## 12. Implementation (2026-12-12)
+
+### 12.1 What exists
+
+- `CLAUDE.md` (root): project, priorities, zero-cost policy, team, skills, workflow. Every agent loads it.
+- `.claude/agents/<name>.md`: 15 project subagents. Each has `name`, `description`, `tools` (least privilege), `model`, `effort`, `color`, `skills` (preloaded) and `hooks`. `agent-console-engineer` (Cortex) is **dormant**: read-only tools, and its description says not to delegate to it.
+- `.claude/skills/<name>/SKILL.md`: 17 shared skills. Each has `metadata.owner` (one primary agent) and `metadata.covers` (the §6 rows it replaces). None uses `allowed-tools`, so loading a skill never grants extra permissions.
+- `.claude/hooks/path-guard.sh`: blocks Edit/Write outside the agent's own paths (§4). `.claude/hooks/bash-guard.sh`: blocks push, merge, deploy, repository settings, remote Supabase/Netlify actions, secrets and `.env` files, and network calls to anything except localhost.
+- Only Atlas has the Agent tool. Validated with `claude plugin validate` and a hook test suite (see the PR).
+
+### 12.2 Skills matrix → skill files
+
+| Skill file | Owner | Covers (§6 knowledge areas) |
+|---|---|---|
+| `finance-math` | Keynes | Financial mathematics, personal finance and credit, health-score rules, test vectors |
+| `economic-data-apis` | Nexus | Economics and macro indicators, API integration, caching, attribution |
+| `copy-i18n-education` | Wren | Financial education content, UX writing, localization (EN/ES/PT) |
+| `security-privacy` | Sentinel | Security, privacy, compliance, threat modeling, secrets handling |
+| `frontend-conventions` | Pixel | React/TypeScript, components, state, charts, i18n wiring |
+| `apple-design-system` | Sable | UI visual design, tokens, materials, motion, contrast |
+| `ux-accessibility` | Wren | UX and interaction design, accessibility (WCAG 2.2 AA) |
+| `pwa-offline-mobile` | Pulse | PWA, service worker, offline, local storage, mobile performance |
+| `architecture-adr` | Blueprint | Architecture, technical documentation and ADRs, dependencies |
+| `supabase-data` | Vault | Database design, RLS, auth, sync |
+| `netlify-platform` | Launch | Netlify, CI/CD, performance budgets, free-tier monitoring |
+| `zero-cost-guard` | Launch | Cost management (zero-cost policy, free-tier budgets, token economy) |
+| `insights-analytics` | Insight | Rule-based insights, analytics, rule-based assistant |
+| `agent-design` | Forge | Agent and skill design, prompt engineering, evals |
+| `git-workflow` | Atlas | Git/GitHub workflow, PRs, reviews, handoffs |
+| `testing-qa` | Verity | Testing strategy and automation, quality gate |
+| `orchestration` | Atlas | Project management, planning, delegation, escalation |
+
+General engineering knowledge the model already has (TypeScript syntax, general Git usage) has no skill file, to save tokens.
+

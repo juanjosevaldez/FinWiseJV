@@ -92,10 +92,10 @@ Every external service FinWise might use, with its free-tier limits, the hidden 
 
 | Service | Free tier | At the limit | Hidden costs / terms | Free alternatives | Status |
 |---|---|---|---|---|---|
-| **Frankfurter** (FX rates) | ✅ Free, no API key ([04 §3](04-api-research.md)). | No published limit; be polite and cache. | None; a public service can go away. | Self-host Frankfurter (open source) if needed; ECB reference rates. | **Allowed** (primary FX source) |
-| **FRED** (St. Louis Fed) | ✅ Free with an API key; non-endorsement notice and terms pass-through required; some series are third-party copyrighted ([04 §4](04-api-research.md)). | Limits at FRED's discretion. | Copyrighted series; key stored server-side only. | BLS, Treasury Fiscal Data. | **Allowed with conditions**: public-domain series only, cached server-side, notice shown |
-| **BLS API** (CPI etc.) | ✅ Free; a free registration key raises limits ([13 §1](13-cost-analysis.md)). | Daily request caps. | None known. | FRED. | **Allowed** |
-| **U.S. Treasury Fiscal Data** | Free, no key ([04](04-api-research.md)). | — | None known. | FRED. | **Allowed** |
+| **Frankfurter** (FX rates) — **primary** (D3) | ✅ Free, no API key ([04 §3](04-api-research.md)). | No published limit; be polite and cache. | None; a public service can go away. | Self-host Frankfurter (open source) if needed; ECB reference rates. | **Allowed** (primary FX source) |
+| **FRED** (St. Louis Fed) — **primary** (D3) | ✅ Free with an API key; non-endorsement notice and terms pass-through required; some series are third-party copyrighted ([04 §4](04-api-research.md)). | Limits at FRED's discretion. | Copyrighted series; key stored server-side only. | BLS, Treasury Fiscal Data. | **Allowed with conditions**: public-domain series only, cached server-side, notice shown |
+| **BLS API** (CPI etc.) | ✅ Free; a free registration key raises limits ([13 §1](13-cost-analysis.md)). | Daily request caps. | None known. | FRED. | **Allowed as fallback** |
+| **U.S. Treasury Fiscal Data** | Free, no key ([04](04-api-research.md)). | — | None known. | FRED. | **Allowed as fallback** |
 | **CoinGecko Demo** (crypto) | ✅ 10,000 calls/month, 100/min, attribution required. | Calls rejected. | ❓ Whether a free public app may use the Demo plan; paid plans start at $35/month. | Omit crypto from the MVP. | **Off by default** until terms are confirmed in writing |
 | **Alpha Vantage** (stocks) | ✅ 25 requests/day; **personal, non-commercial license only**. | — | Using it in a public app likely breaches the license; paid plans from $49.99/month. | No stock quotes in the MVP. | **Not allowed** |
 | Bank connections (Plaid etc.) | Paid / regulated | — | Per-connection fees, compliance. | Manual entry and CSV import. | **Not allowed** |
@@ -263,4 +263,20 @@ Rules: flags default to the free behavior; a missing variable means "off"; tests
 - ❓ Whether a free-tier SMTP provider is worth adding for account emails, or OAuth-only accounts suffice (PO; §9 if added).
 - ❓ Whether a keep-alive for the Supabase inactivity pause is acceptable under Supabase's terms (Sentinel to read the terms first). Until then, accept pauses; the app is local-first.
 - ❓ Legal-review risk acceptance and any free review option (PO).
-- ❓ CoinGecko Demo terms for a free public app (Nexus + Sentinel).
+- ❓ CoinGecko Demo terms for a free public app (Nexus + Sentinel). Low priority: crypto is not part of the MVP (D3).
+
+## 13. Product owner decisions (2026-12-12)
+
+Recorded at the PO's request; they confirm and extend this policy.
+
+| # | Decision | Effect |
+|---|---|---|
+| D1 | Keep the application **simple, friendly, professional and mobile-first**. | Design priority in `CLAUDE.md`; Sable and Wren own the look and the journeys. |
+| D2 | Stay on **Netlify Free, Supabase Free and GitHub Free**. | Confirms §3; no plan changes. |
+| D3 | **Frankfurter** (FX) and **FRED** (indicators) are the **primary financial APIs**, subject to verified free-tier limits. | §4.2: both "Primary"; BLS and Treasury Fiscal Data are fallbacks only; CoinGecko stays off. |
+| D4 | **No real bank accounts**; manual transactions and CSV imports instead. | Bank connections stay "Not allowed" (§4.2). |
+| D5 | **Deterministic calculations and rule-based insights** instead of paid AI APIs. | Confirms Z6–Z9; Claude stays off (`AI_PROVIDER=none`). |
+| D6 | **Postpone the live Agent Console until the core application is functional.** | Roadmap track 4B is scheduled no earlier than the end of Phase 3; it still needs explicit PO approval because it uses the paid Claude API. Cortex is dormant. |
+| D7 | A **fine-grained personal access token**, only when necessary, **restricted to this repository**. | No token now. When a feature needs one, the PO creates it with minimum permissions and an expiry and stores it only as a Netlify secret. A GitHub App is not planned. |
+| D8 | Approved changes may be committed to `main` **if repository permissions and branch protection allow it**. | Under governance G9 the approved route is still a PR merged by the PO; agents never push to `main` (bash guard). |
+| D9 | **Zero additional development and operating costs**; no paid service without explicit PO approval. | Confirms Z1–Z3, Z13. |
