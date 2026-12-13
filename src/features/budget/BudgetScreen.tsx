@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Plus, Pencil } from 'lucide-react';
 import { useStore } from '../../app/store';
+import { href } from '../../app/router';
 import { Card, Disclaimer, Field, Money, MoneyInput, MonthPicker, PageHeader, ProgressBar, Sheet, StatusText } from '../../components/ui';
 import { useToast } from '../../components/toast';
-import { budgetLines, budgetTotals, type BudgetLine } from '../../lib/finance/metrics';
+import { budgetLines, budgetTotals, unbudgetedIncome, type BudgetLine } from '../../lib/finance/metrics';
 import { category, EXPENSE_CATEGORIES } from '../../lib/data/categories';
 import { addMonths, monthLabel } from '../../lib/data/dates';
 import { centsToMajor, formatMoney, formatPercent, parseMoneyInput, type Cents } from '../../lib/finance/money';
@@ -22,6 +23,8 @@ export default function BudgetScreen() {
   const unbudgeted = EXPENSE_CATEGORIES.filter((c) => !data.budgets[c.id]);
   const overallU = totals.limitCents ? totals.spentCents / totals.limitCents : 0;
   const sorted = [...lines].sort((a, b) => b.utilization - a.utilization);
+  const left = unbudgetedIncome(data);
+  const income = data.profile.monthlyIncomeCents;
 
   const open = (id: string) => {
     setEditId(id);
@@ -91,11 +94,22 @@ export default function BudgetScreen() {
               ? `${formatMoney((totals.limitCents - totals.spentCents) as Cents)} left in your overall budget (${formatPercent(overallU, 'en-US', 0)} used).`
               : `${formatMoney((totals.spentCents - totals.limitCents) as Cents)} over your overall budget.`}
           </p>
+          {left === null ? (
+            <p className="caption mt-1"><a href={href('/settings/profile')} className="font-medium text-brand-800 dark:text-brand-400">Add your monthly income</a> to see how much is left to budget.</p>
+          ) : (
+            <p className="caption mt-1">
+              {left >= 0
+                ? `Monthly income ${formatMoney(income, { noCents: true })} · ${formatMoney(left, { noCents: true })} not yet assigned to a budget.`
+                : `Your budgets add up to ${formatMoney(-left as Cents, { noCents: true })} more than your monthly income of ${formatMoney(income, { noCents: true })}.`}
+            </p>
+          )}
         </div>
       </Card>
 
       <Card className="!p-2">
-        <ul className="divide-y divide-slate-100 dark:divide-white/5">{sorted.map(row)}</ul>
+        {sorted.length
+          ? <ul className="divide-y divide-slate-100 dark:divide-white/5">{sorted.map(row)}</ul>
+          : <p className="muted px-3 py-4 text-[15px]">No budgets yet. Choose a category below and set a monthly limit.</p>}
       </Card>
 
       {unbudgeted.length > 0 && (

@@ -36,7 +36,7 @@ export function TxForm({ open, initial, today, onClose, onSave, onDelete }: {
     const e: Record<string, string> = {};
     const cents = parseMoneyInput(amount);
     if (cents === null || cents <= 0) e.amount = 'Enter an amount greater than 0, like 25.50.';
-    else if (cents > 100_000_000) e.amount = 'That amount is too large for this demo.';
+    else if (cents > 100_000_000) e.amount = 'That amount is too large for FinWise.';
     if (!description.trim()) e.description = 'Add a short description.';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) e.date = 'Pick a date.';
     setErrors(e);

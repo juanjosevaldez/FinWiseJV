@@ -43,6 +43,12 @@ const RULES: [Intent, RegExp][] = [
   ['tips', /\b(tips?|improve|advice|better|help|what should)\b/i],
 ];
 
+/** "Hi Alex" / "Hi there" — first word of the profile name, or a neutral greeting when none is set. */
+export function greetName(name: string, hello: string): string {
+  const first = name.trim().split(' ')[0];
+  return first ? `${hello} ${first}` : `${hello} there`;
+}
+
 export function detectIntent(q: string): Intent {
   for (const [intent, re] of RULES) if (re.test(q)) return intent;
   return 'fallback';
@@ -57,7 +63,7 @@ export function answer(question: string, data: AppData, currentMonth: string): A
 
   switch (intent) {
     case 'greeting':
-      return { intent, text: `Hi ${data.profile.name.split(' ')[0]}! I can explain your numbers, budget, goals and debt using your demo data. Try one of the questions below.` };
+      return { intent, text: `${greetName(data.profile.name, 'Hi')}! I can explain your numbers, budget, goals and debt using the data in this browser. Try one of the questions below.` };
     case 'no-advice':
       return { intent, text: "I can't recommend specific investments — FinWise is an educational tool, not an adviser. I can explain how compound growth works or show what regular saving could grow to in the calculator.", link: { label: 'Open growth calculator', route: '/tools/growth' } };
     case 'score': {
@@ -86,12 +92,13 @@ export function answer(question: string, data: AppData, currentMonth: string): A
       return { intent, text: `Over the last ${ov.months.length} months you kept ${formatPercent(ov.avgSavingsRate)} of your take-home pay (about ${fmt(ov.avgIncomeCents - ov.avgExpensesCents)} a month). A common guideline is 20%.`, link: { label: 'Learn about budgeting', route: '/learn/budgeting' } };
     }
     case 'emergency': {
+      if (ov.emergencyCents === null) return { intent, text: "Add the money you keep only for emergencies in Settings, and I'll tell you how many months of essential costs it covers. FinWise doesn't treat your whole balance as an emergency fund.", link: { label: 'Open settings', route: '/settings/profile' } };
       if (ov.emergencyMonths === null) return { intent, text: 'I need some essential expenses to estimate your emergency fund coverage.' };
-      const gap6 = Math.max(0, ov.essentialCents * 6 - data.profile.liquidSavingsCents);
-      return { intent, text: `Your savings of ${fmt(data.profile.liquidSavingsCents)} cover ${ov.emergencyMonths.toFixed(1)} months of essential costs (${fmt(ov.essentialCents)}/month). Many guides suggest 3–6 months; reaching 6 months needs ${fmt(gap6)} more.`, link: { label: 'Emergency fund calculator', route: '/tools/emergency' } };
+      const gap6 = Math.max(0, ov.essentialCents * 6 - ov.emergencyCents);
+      return { intent, text: `Your emergency savings of ${fmt(ov.emergencyCents)} cover ${ov.emergencyMonths.toFixed(1)} months of essential costs (${fmt(ov.essentialCents)}/month). Many guides suggest 3–6 months; reaching 6 months needs ${fmt(gap6)} more.`, link: { label: 'Emergency fund calculator', route: '/tools/emergency' } };
     }
     case 'debt': {
-      if (!data.debts.length) return { intent, text: "You don't have any debts in the demo. 🎉" };
+      if (!data.debts.length) return { intent, text: "You haven't added any debts. 🎉" };
       const budget = (ov.debtPaymentsCents + 10000) as Cents;
       const a = debtPlan(data.debts, budget, 'avalanche');
       const s = debtPlan(data.debts, budget, 'snowball');
@@ -117,8 +124,15 @@ export function answer(question: string, data: AppData, currentMonth: string): A
       const total = rec.reduce((s, r) => s + r.monthlyCents, 0);
       return { intent, text: `I found ${rec.length} repeating charges: ${rec.map((r) => `${r.description} ${fmt(r.monthlyCents)}`).join(', ')}. Together that's ${fmt(total)} a month or ${fmt(total * 12)} a year.` };
     }
-    case 'income':
-      return { intent, text: `Your average take-home income over the last ${ov.months.length} months was ${fmt(ov.avgIncomeCents)} a month, and your average spending was ${fmt(ov.avgExpensesCents)}.` };
+    case 'income': {
+      if (!ov.months.length) {
+        return data.profile.monthlyIncomeCents > 0
+          ? { intent, text: `Your profile says you take home about ${fmt(data.profile.monthlyIncomeCents)} a month. Once you have a complete month of transactions, I can compare it with your spending.` }
+          : { intent, text: 'Add your monthly income in Settings, or record a paycheck as a transaction, and I can tell you more.', link: { label: 'Open settings', route: '/settings' } };
+      }
+      const note = ov.plannedIncomeMonths > 0 ? ` (${ov.plannedIncomeMonths} of those months use the monthly income from your profile because no income was recorded)` : '';
+      return { intent, text: `Your average take-home income over the last ${ov.months.length} month${ov.months.length === 1 ? '' : 's'} was ${fmt(ov.avgIncomeCents)} a month${note}, and your average spending was ${fmt(ov.avgExpensesCents)}.` };
+    }
     case 'tips': {
       const tips = buildInsights(data, currentMonth, 3);
       if (!tips.length) return { intent, text: 'Everything looks steady. Keep tracking and review your budget each month.' };

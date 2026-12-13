@@ -1,6 +1,6 @@
 import type { Cents } from '../finance/money';
-import type { AppData, Transaction } from './types';
-import { addMonths, monthKey } from './dates';
+import type { AppData, Profile, Transaction } from './types';
+import { addMonths, lastDayOfMonth, monthKey } from './dates';
 
 /**
  * Fictional demo household ("Alex Rivera"). Every name, merchant and amount is invented.
@@ -66,15 +66,26 @@ export function createDemoData(today: string): AppData {
   transactions.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 
   return {
-    version: 1,
-    profile: { name: 'Alex Rivera', grossMonthlyIncomeCents: $(5400), liquidSavingsCents: $(5200), currency: 'USD', locale: 'en-US' },
+    version: 2,
+    mode: 'demo',
+    profile: {
+      name: 'Alex Rivera',
+      // Balance at the end of last month; this month's transactions move it from there.
+      startingBalanceCents: $(5200),
+      balanceDate: lastDayOfMonth(addMonths(currentMonth, -1)),
+      emergencySavingsCents: $(3000), // part of the balance above, not added to it
+      monthlyIncomeCents: $(4200),
+      grossMonthlyIncomeCents: $(5400),
+      currency: 'USD',
+      locale: 'en-US',
+    },
     transactions,
     budgets: {
       housing: $(1450), utilities: $(190), groceries: $(500), transport: $(260), insurance: $(145), health: $(80),
       debt: $(576), dining: $(200), entertainment: $(80), shopping: $(200), subscriptions: $(70),
     },
     goals: [
-      { id: 'g1', name: 'Emergency fund', emoji: '🛟', targetCents: $(18000), savedCents: $(5200), monthlyCents: $(300), annualRate: 0.04 },
+      { id: 'g1', name: 'Emergency fund', emoji: '🛟', targetCents: $(18000), savedCents: $(3000), monthlyCents: $(300), annualRate: 0.04 },
       { id: 'g2', name: 'Trip to Lisbon', emoji: '✈️', targetCents: $(2400), savedCents: $(850), monthlyCents: $(150), annualRate: 0 },
       { id: 'g3', name: 'New laptop', emoji: '💻', targetCents: $(1600), savedCents: $(1240), monthlyCents: $(100), annualRate: 0 },
     ],
@@ -84,5 +95,27 @@ export function createDemoData(today: string): AppData {
       { id: 'd2', name: 'Car loan', balanceCents: $(9400), apr: 0.069, minPaymentCents: $(285) },
       { id: 'd3', name: 'Student loan', balanceCents: $(14800), apr: 0.055, minPaymentCents: $(165) },
     ],
+  };
+}
+
+/** An empty personal profile: no transactions, budgets, goals or debts. */
+export function createEmptyData(today: string, profile: Partial<Pick<Profile, 'name'>> = {}): AppData {
+  return {
+    version: 2,
+    mode: 'personal',
+    profile: {
+      name: profile.name ?? '',
+      startingBalanceCents: 0 as Cents,
+      balanceDate: today,
+      emergencySavingsCents: null,
+      monthlyIncomeCents: 0 as Cents,
+      grossMonthlyIncomeCents: 0 as Cents,
+      currency: 'USD',
+      locale: 'en-US',
+    },
+    transactions: [],
+    budgets: {},
+    goals: [],
+    debts: [],
   };
 }

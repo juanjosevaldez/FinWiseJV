@@ -38,7 +38,7 @@ export default function ScoreScreen() {
             </div>
             <div className="text-center sm:text-left">
               <p className="text-2xl font-bold text-brand-800 dark:text-brand-400">{health.band}</p>
-              <p className="muted mt-1 text-[15px]">Based on your last {overview.months.length} complete months of demo data{health.partial ? ` · partial score (${health.available} of 5 indicators)` : ''}.</p>
+              <p className="muted mt-1 text-[15px]">Based on your last {overview.months.length} complete month{overview.months.length === 1 ? '' : 's'} of data{health.partial ? ` · partial score (${health.available} of 5 indicators)` : ''}.</p>
               <p className="caption mt-2">Bands: 0–39 Needs attention · 40–59 Building · 60–79 Good · 80–100 Strong</p>
             </div>
           </Card>
@@ -65,8 +65,8 @@ export default function ScoreScreen() {
         <Info className="mt-0.5 shrink-0 text-brand-800 dark:text-brand-400" size={20} aria-hidden />
         <div className="text-[15px]">
           <p className="font-semibold">This is not a credit score.</p>
-          <p className="muted mt-1">The FinWise score is an educational indicator calculated only from the fictional data in this app. It is not a consumer report, isn’t shared with anyone and isn’t used for lending. Weights: savings rate 25, debt-to-income 25, emergency fund 25, budget adherence 15, cash-flow stability 10.</p>
-          <p className="caption mt-2">Inputs used: take-home income {formatMoney(overview.avgIncomeCents)}/mo, spending {formatMoney(overview.avgExpensesCents)}/mo, debt payments {formatMoney(overview.debtPaymentsCents)}/mo, gross income {formatMoney(data.profile.grossMonthlyIncomeCents)}/mo, savings {formatMoney(data.profile.liquidSavingsCents)}.</p>
+          <p className="muted mt-1">The FinWise score is an educational indicator calculated only from the data in this browser. It is not a consumer report, isn’t shared with anyone and isn’t used for lending. Weights: savings rate 25, debt-to-income 25, emergency fund 25, budget adherence 15, cash-flow stability 10.</p>
+          <p className="caption mt-2">Inputs used: take-home income {formatMoney(overview.avgIncomeCents)}/mo, spending {formatMoney(overview.avgExpensesCents)}/mo, debt payments {formatMoney(overview.debtPaymentsCents)}/mo, gross income {data.profile.grossMonthlyIncomeCents > 0 ? `${formatMoney(data.profile.grossMonthlyIncomeCents)}/mo` : 'not set'}, emergency savings {overview.emergencyCents === null ? 'not set' : formatMoney(overview.emergencyCents)} (part of your {formatMoney(overview.balanceCents)} balance, not added to it).{overview.plannedIncomeMonths > 0 ? ` For ${overview.plannedIncomeMonths} month${overview.plannedIncomeMonths === 1 ? '' : 's'} with no income recorded, the monthly income from your profile is used instead (never added to recorded income).` : ''}</p>
         </div>
       </Card>
       <Disclaimer />

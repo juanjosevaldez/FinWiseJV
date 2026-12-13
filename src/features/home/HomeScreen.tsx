@@ -1,8 +1,8 @@
 import { Suspense, useMemo, useState } from 'react';
-import { ArrowDownLeft, ArrowUpRight, ChevronRight, Calculator, GraduationCap, Sparkles, PiggyBank, CreditCard } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, ChevronRight, Calculator, GraduationCap, Sparkles, Wallet, CreditCard, CheckCircle2, Circle, FlaskConical } from 'lucide-react';
 import { useStore } from '../../app/store';
-import { href } from '../../app/router';
-import { Card, Money, MonthPicker, SeverityIcon, Disclaimer } from '../../components/ui';
+import { href, navigate } from '../../app/router';
+import { Card, Money, MonthPicker, SeverityIcon, Disclaimer, Sheet } from '../../components/ui';
 import { ChartFigure } from '../../components/ChartFigure';
 import { IncomeExpenseChart } from '../../components/lazyCharts';
 import { ScoreRing } from '../../components/ScoreRing';
@@ -18,6 +18,55 @@ function greeting() {
   return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
 }
 
+function GettingStarted() {
+  const { data } = useStore();
+  const p = data.profile;
+  const steps = [
+    { done: !!p.name || p.startingBalanceCents > 0 || p.monthlyIncomeCents > 0, label: 'Add your name, balance and income', to: '/settings/profile' },
+    { done: data.transactions.length > 0, label: 'Add your first transaction', to: '/transactions' },
+    { done: Object.keys(data.budgets).length > 0, label: 'Set a monthly budget', to: '/budget' },
+    { done: data.goals.length > 0, label: 'Create a savings goal', to: '/goals' },
+  ];
+  const left = steps.filter((x) => !x.done).length;
+  return (
+    <Card aria-labelledby="gs">
+      <h2 id="gs" className="section-title">Get started</h2>
+      <p className="caption mt-0.5">{left} of {steps.length} steps left. Use approximate numbers — never account numbers or passwords.</p>
+      <ul className="mt-3 divide-y divide-slate-100 dark:divide-white/5">
+        {steps.map((x) => (
+          <li key={x.to}>
+            <a href={href(x.to)} className="flex min-h-[48px] items-center gap-3 py-2 text-[15px]">
+              {x.done
+                ? <CheckCircle2 size={22} className="shrink-0 text-brand-800 dark:text-brand-400" aria-hidden />
+                : <Circle size={22} className="shrink-0 text-ink-500" aria-hidden />}
+              <span className={`flex-1 ${x.done ? 'muted line-through' : 'font-medium'}`}>{x.label}<span className="sr-only">{x.done ? ' (done)' : ''}</span></span>
+              <ChevronRight size={18} className="text-ink-500" aria-hidden />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+function DemoBanner() {
+  const { startEmpty } = useStore();
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="card flex flex-wrap items-center gap-3 p-4">
+      <FlaskConical size={22} className="shrink-0 text-brand-800 dark:text-brand-400" aria-hidden />
+      <p className="min-w-0 flex-1 text-[15px]"><span className="font-semibold">You're exploring fictional demo data.</span> <span className="muted">Start your own profile whenever you're ready.</span></p>
+      <button type="button" className="btn-secondary" onClick={() => setOpen(true)}>Start my own</button>
+      <Sheet open={open} onClose={() => setOpen(false)} title="Start with an empty profile?"
+        footer={<><button type="button" className="btn-secondary flex-1" onClick={() => setOpen(false)}>Cancel</button><button type="button" className="btn-primary flex-1" onClick={() => {
+          startEmpty(); setOpen(false); navigate('/settings/profile');
+        }}>Start fresh</button></>}>
+        <p className="muted text-[15px]">This clears the demo transactions, budgets, goals and debts in this browser so you can enter your own. You can bring the demo back from Settings at any time.</p>
+      </Sheet>
+    </div>
+  );
+}
+
 export default function HomeScreen() {
   const { data, currentMonth } = useStore();
   const [month, setMonth] = useState(currentMonth);
@@ -31,17 +80,22 @@ export default function HomeScreen() {
   const maxCat = topCats[0]?.cents ?? 1;
 
   const chartData = t.map((m) => ({ label: monthLabel(m.month, 'en-US', 'short'), a: m.incomeCents / 100, b: m.expensesCents / 100 }));
-  const best = [...t].sort((a, b) => b.netCents - a.netCents)[0];
+  const best = t.some((m) => m.incomeCents > 0 || m.expensesCents > 0) ? [...t].sort((a, b) => b.netCents - a.netCents)[0] : undefined;
+  const firstName = data.profile.name.trim().split(' ')[0];
+  const planned = data.profile.monthlyIncomeCents;
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="muted text-[15px]">{greeting()},</p>
-          <h1 className="text-[28px] font-bold leading-tight tracking-tight sm:text-[32px]">{data.profile.name.split(' ')[0]} 👋</h1>
+          <p className="muted text-[15px]">{greeting()}{firstName ? ',' : ''}</p>
+          <h1 className="text-[28px] font-bold leading-tight tracking-tight sm:text-[32px]">{firstName ? `${firstName} 👋` : 'Welcome to FinWise 👋'}</h1>
         </div>
         <MonthPicker month={month} onChange={setMonth} min={addMonths(currentMonth, -3)} max={currentMonth} />
       </div>
+
+      {data.mode === 'demo' && <DemoBanner />}
+      {data.mode === 'personal' && data.transactions.length === 0 && <GettingStarted />}
 
       {/* Hero balance */}
       <section aria-labelledby="bal" className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-brand-900 via-[#115E35] to-[#0B3D22] p-6 text-white shadow-card">
@@ -51,7 +105,7 @@ export default function HomeScreen() {
           <Money cents={s.netCents} signed />
         </p>
         <p className="mt-2 text-sm text-white/80">
-          {s.savingsRate === null ? 'No income recorded yet' : s.netCents >= 0 ? `You kept ${formatPercent(s.savingsRate)} of your income` : `Spending is ahead of income${isCurrent ? ' — more paychecks are on the way' : ''}`}
+          {s.savingsRate === null ? (planned > 0 ? `No income recorded yet · you expect about ${formatMoney(planned, { noCents: true })} a month` : 'No income recorded yet') : s.netCents >= 0 ? `You kept ${formatPercent(s.savingsRate)} of your income` : `Spending is ahead of income${isCurrent ? ' — more paychecks are on the way' : ''}`}
         </p>
         <div className="mt-6 grid grid-cols-2 gap-3">
           <div className="rounded-2xl bg-white/10 p-3.5">
@@ -91,11 +145,11 @@ export default function HomeScreen() {
 
         {/* Savings & debt */}
         <div className="grid grid-cols-2 gap-3">
-          <a href={href('/goals')} className="card p-4 transition-shadow hover:shadow-lg">
-            <PiggyBank className="text-brand-800 dark:text-brand-400" size={22} aria-hidden />
-            <p className="caption mt-2">Savings</p>
-            <p className="text-xl font-semibold"><Money cents={data.profile.liquidSavingsCents} noCents /></p>
-            <p className="caption">{overview.emergencyMonths !== null ? `${overview.emergencyMonths.toFixed(1)} months of essentials` : '—'}</p>
+          <a href={href('/settings/profile')} className="card p-4 transition-shadow hover:shadow-lg">
+            <Wallet className="text-brand-800 dark:text-brand-400" size={22} aria-hidden />
+            <p className="caption mt-2">Balance</p>
+            <p className="text-xl font-semibold"><Money cents={overview.balanceCents} noCents /></p>
+            <p className="caption">{overview.emergencyMonths !== null ? `${overview.emergencyMonths.toFixed(1)} months of essentials set aside` : 'Checking + savings'}</p>
           </a>
           <a href={href('/tools/debt')} className="card p-4 transition-shadow hover:shadow-lg">
             <CreditCard className="text-brand-800 dark:text-brand-400" size={22} aria-hidden />
@@ -160,7 +214,7 @@ export default function HomeScreen() {
               </div>
             </li>
           ))}
-          {!insights.length && <li className="muted py-2 text-[15px]">No insights right now — everything looks steady.</li>}
+          {!insights.length && <li className="muted py-2 text-[15px]">{data.transactions.length ? 'No insights right now — everything looks steady.' : 'Add a few transactions and personalized insights will appear here.'}</li>}
         </ul>
       </Card>
 
